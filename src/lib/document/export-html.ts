@@ -29,7 +29,13 @@ body { margin: 0; background: #f8fafc; color: var(--ink); font-family: Georgia, 
 .document [data-shape][data-variant='square'] { border-radius: 0; }
 .document [data-shape][data-variant='pill'] { border-radius: 999px; }
 .document [data-shape][data-variant='circle'] { border-radius: 50%; aspect-ratio: 1; }
-@media print { body { background: #fff; } .document { max-width: none; padding: 0; } }
+@media print {
+  body { background: #fff; }
+  .document { max-width: none; padding: 0; }
+  .document h1, .document h2, .document h3, .document h4, .document h5, .document h6 { break-after: avoid-page; page-break-after: avoid; }
+  .document table, .document tr, .document [data-shape], .document img, .document blockquote, .document pre { break-inside: avoid-page; page-break-inside: avoid; }
+  .document p { orphans: 3; widows: 3; }
+}
 `
 
 export interface StandaloneHtmlOptions {
@@ -76,6 +82,7 @@ export function buildStandaloneHtml(options: StandaloneHtmlOptions): string {
 <meta name="generator" content="Documovia">
 <meta name="documovia-format-version" content="${CURRENT_FORMAT_VERSION}">
 <meta name="documovia-schema-version" content="${CURRENT_SCHEMA_VERSION}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>${title}</title>
 <style>${EXPORT_CSS}</style>
 </head>

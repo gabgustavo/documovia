@@ -72,6 +72,7 @@ describe('ImportHtmlService', () => {
             content: [{ type: 'text', text: 'Título' }],
           },
           { type: 'image', attrs: { src: dataUri, alt: 'Logo' } },
+          { type: 'signature', attrs: { src: dataUri, alt: '' } },
         ],
       }),
     )
@@ -92,6 +93,11 @@ describe('ImportHtmlService', () => {
     expect(image.type).toBe('image')
     expect(image.attrs?.src).toMatch(/^\/resources\//)
     expect(image.attrs?.src).not.toBe(dataUri)
+
+    const signature = content[2]!
+    expect(signature.type).toBe('signature')
+    expect(signature.attrs?.src).toMatch(/^\/resources\//)
+    expect(signature.attrs?.src).not.toBe(dataUri)
   })
 
   it('strips scripts and never imports external images', async () => {
