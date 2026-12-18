@@ -14,10 +14,10 @@
     { id: 'circle', label: 'Círculo', background: '#FDF2F8' },
   ]
 
-  const sizes: { id: ShapeSize; label: string }[] = [
-    { id: 'small', label: 'Pequeño' },
-    { id: 'medium', label: 'Mediano' },
-    { id: 'large', label: 'Grande' },
+  const sizes: { id: ShapeSize; label: string; title: string }[] = [
+    { id: 'small', label: 'S', title: 'Pequeño' },
+    { id: 'medium', label: 'M', title: 'Mediano' },
+    { id: 'large', label: 'L', title: 'Grande' },
   ]
 
   let selected: ShapeVariant = $state('rounded')
@@ -53,6 +53,8 @@
         class="size"
         class:selected={size === item.id}
         onclick={() => (size = item.id)}
+        title={`Tamaño ${item.title}`}
+        aria-label={`Tamaño ${item.title}`}
       >{item.label}</button>
     {/each}
   </div>
@@ -130,13 +132,22 @@
   }
 
   .size {
-    padding: 0.25rem 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: transparent;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
     cursor: pointer;
+  }
+
+  .size:hover {
+    background: var(--color-surface-muted);
   }
 
   .size.selected {
