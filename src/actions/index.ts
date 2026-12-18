@@ -2,6 +2,7 @@ import { ActionError, defineAction } from 'astro:actions'
 import { z } from 'astro/zod'
 import { ResourceNotFoundError } from '../domain/errors'
 import { getDocumentService } from '../lib/container'
+import { parseCanonicalDocument } from '../lib/document/canonical'
 
 const publicId = z.string().min(1)
 const title = z.string().trim().min(1).max(200)
@@ -81,6 +82,31 @@ export const server = {
         const userId = requireUserId(context.locals.user)
         try {
           await getDocumentService().remove(userId, input.publicId)
+          return { ok: true }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    save: defineAction({
+      input: z.object({ publicId: z.string(), content: z.string() }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          parseCanonicalDocument(input.content)
+        } catch {
+          throw new ActionError({
+            code: 'BAD_REQUEST',
+            message: 'Invalid document content',
+          })
+        }
+        try {
+          await getDocumentService().saveContent(
+            userId,
+            input.publicId,
+            input.content,
+          )
           return { ok: true }
         } catch (error) {
           toActionError(error)

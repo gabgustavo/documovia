@@ -11,6 +11,12 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
+import {
+  CURRENT_FORMAT_VERSION,
+  CURRENT_SCHEMA_VERSION,
+  parseCanonicalDocument,
+  serializeCanonicalDocument,
+} from '../../src/lib/document/canonical'
 
 function createEditor() {
   return new Editor({
@@ -75,6 +81,29 @@ describe('Tiptap 3 round-trip proof of concept (MIT extensions)', () => {
 
     const image = findNode(json, 'image')
     expect(image?.attrs?.alt).toBe('Logo')
+    editor.destroy()
+  })
+
+  it('bridges editor output to the persisted canonical document', () => {
+    const editor = createEditor()
+    editor.commands.setContent(sample)
+
+    const canonical = serializeCanonicalDocument({
+      kind: 'documovia-document',
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      formatVersion: CURRENT_FORMAT_VERSION,
+      content: editor.getJSON().content as never,
+    })
+
+    const parsed = parseCanonicalDocument(canonical)
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
+    expect(parsed.content.length).toBeGreaterThan(0)
+
+    const typeNames = collectTypeNames({ type: 'doc', content: parsed.content })
+    expect(typeNames).toContain('heading')
+    expect(typeNames).toContain('table')
+    expect(typeNames).toContain('image')
+
     editor.destroy()
   })
 })
