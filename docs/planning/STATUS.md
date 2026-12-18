@@ -59,7 +59,8 @@ Estado de tareas: 9 `done`, 3 `in_progress` (F1-06, F1-07, F1-08), 2 `pending` (
 
 ## Último commit
 
-Los commits de la Fase 1 se registran a continuación conforme se integran. La validación local (lint, format, typecheck, `astro check`, tests y build) debe estar en verde antes de cada commit integrado.
+- `04dbbda` — `docs: update project planning status for phase 1` (HEAD).
+- Rango integrado de Fase 1: `a6119e3` (bd/dominio), `28aeb5c` (autenticación), `ebdc57a` (Docker/CI/backups) y `04dbbda` (planificación). La validación local (lint, format, typecheck, `astro check`, 11 tests y build) y la prueba de humo de autenticación (registro/login con Argon2id) están en verde.
 
 ## Próximos pasos
 
