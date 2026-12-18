@@ -21,6 +21,7 @@ function mapDocument(row: DocumentRow): DocumentRecord {
     publicId: row.publicId,
     ownerId: row.ownerId,
     title: row.title,
+    titleAuto: row.titleAuto,
     contentJson: row.contentJson,
     schemaVersion: row.schemaVersion,
     formatVersion: row.formatVersion,
@@ -57,6 +58,7 @@ export class DrizzleDocumentRepository implements DocumentRepository {
         publicId: input.publicId,
         ownerId: input.ownerId,
         title: input.title,
+        titleAuto: input.titleAuto,
         contentJson: input.contentJson,
         schemaVersion: input.schemaVersion,
         formatVersion: input.formatVersion,
@@ -143,14 +145,15 @@ export class DrizzleDocumentRepository implements DocumentRepository {
     return row ? mapDocument(row) : null
   }
 
-  async rename(
+  async setTitle(
     ownerId: string,
     publicId: string,
     title: string,
+    titleAuto: boolean,
   ): Promise<DocumentRecord | null> {
     const [row] = await this.db
       .update(document)
-      .set({ title, updatedAt: sql`(CURRENT_TIMESTAMP)` })
+      .set({ title, titleAuto, updatedAt: sql`(CURRENT_TIMESTAMP)` })
       .where(
         and(
           eq(document.ownerId, ownerId),
@@ -191,6 +194,7 @@ export class DrizzleDocumentRepository implements DocumentRepository {
       publicId: newPublicId,
       ownerId,
       title: `${original.title} (copy)`,
+      titleAuto: false,
       contentJson: original.contentJson,
       schemaVersion: original.schemaVersion,
       formatVersion: original.formatVersion,

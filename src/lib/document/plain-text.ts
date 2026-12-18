@@ -1,21 +1,57 @@
 import type { CanonicalNode } from './canonical'
 
-/** Extracts a short plain-text preview from the canonical document for thumbnails. */
-export function documentPreview(content: CanonicalNode[], limit = 120): string {
-  const words: string[] = []
+/** Full plain-text of a canonical document, joining text nodes with spaces. */
+export function documentText(content: CanonicalNode[]): string {
+  const parts: string[] = []
 
   const visit = (node: CanonicalNode): void => {
     if (typeof node.text === 'string' && node.text.length > 0) {
-      words.push(node.text)
+      parts.push(node.text)
     }
     for (const child of node.content ?? []) visit(child)
   }
 
   for (const node of content) visit(node)
+  return parts.join(' ').replace(/\s+/g, ' ').trim()
+}
 
-  const text = words.join(' ').replace(/\s+/g, ' ').trim()
+/** Extracts a short plain-text preview from the canonical document for thumbnails. */
+export function documentPreview(content: CanonicalNode[], limit = 120): string {
+  const text = documentText(content)
   if (text.length <= limit) return text
   return `${text.slice(0, limit).trimEnd()}…`
+}
+
+function headingText(node: CanonicalNode): string {
+  if (typeof node.text === 'string') return node.text
+  return (node.content ?? []).map(headingText).join(' ')
+}
+
+/** Returns the text of the first non-empty heading, or null. */
+export function findFirstHeadingText(content: CanonicalNode[]): string | null {
+  for (const node of content) {
+    if (node.type === 'heading') {
+      const text = headingText(node).replace(/\s+/g, ' ').trim()
+      if (text) return text
+    }
+  }
+  return null
+}
+
+/**
+ * Derives a title from content: first heading, otherwise the first words of
+ * the body. Returns null when the document has no text at all.
+ */
+export function documentTitleFromContent(
+  content: CanonicalNode[],
+  maxWords = 10,
+): string | null {
+  const heading = findFirstHeadingText(content)
+  if (heading) return heading
+
+  const words = documentText(content).split(/\s+/).filter(Boolean)
+  const title = words.slice(0, maxWords).join(' ')
+  return title || null
 }
 
 /** Extracts a preview from a persisted canonical document, tolerating older data. */

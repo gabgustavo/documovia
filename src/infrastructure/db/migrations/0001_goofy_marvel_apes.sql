@@ -1,0 +1,1 @@
+ALTER TABLE `document` ADD `title_auto` integer DEFAULT false NOT NULL;

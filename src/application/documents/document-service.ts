@@ -5,12 +5,16 @@ import {
   CURRENT_SCHEMA_VERSION,
   emptyDocument,
   serializeCanonicalDocument,
+  type CanonicalNode,
 } from '../../lib/document/canonical'
+import { documentTitleFromContent } from '../../lib/document/plain-text'
 import { isPublicId, newPublicId } from '../../lib/uuid'
 import type {
   DocumentRepository,
   ListDocumentsQuery,
 } from './document-repository'
+
+const UNTITLED = 'Documento sin título'
 
 /** Application use cases for private documents. */
 export class DocumentService {
@@ -23,11 +27,13 @@ export class DocumentService {
     return publicId
   }
 
-  async create(ownerId: string, title = 'Sin título'): Promise<DocumentRecord> {
+  async create(ownerId: string, title?: string): Promise<DocumentRecord> {
+    const trimmed = title?.trim()
     return this.repository.create({
       publicId: newPublicId(),
       ownerId,
-      title,
+      title: trimmed || UNTITLED,
+      titleAuto: !trimmed,
       contentJson: serializeCanonicalDocument(emptyDocument()),
       schemaVersion: CURRENT_SCHEMA_VERSION,
       formatVersion: CURRENT_FORMAT_VERSION,
@@ -54,9 +60,23 @@ export class DocumentService {
     title: string,
   ): Promise<DocumentRecord> {
     const id = this.resolveId(publicId)
-    const record = await this.repository.rename(ownerId, id, title)
+    // Manual rename always marks the title as user-owned (never auto-overwritten).
+    const record = await this.repository.setTitle(
+      ownerId,
+      id,
+      title.trim() || UNTITLED,
+      false,
+    )
     if (!record) throw new ResourceNotFoundError('Document not found')
     return record
+  }
+
+  async setTitle(
+    ownerId: string,
+    publicId: string,
+    title: string,
+  ): Promise<DocumentRecord> {
+    return this.rename(ownerId, publicId, title)
   }
 
   async saveContent(
@@ -65,9 +85,38 @@ export class DocumentService {
     contentJson: string,
   ): Promise<DocumentRecord> {
     const id = this.resolveId(publicId)
+    const existing = await this.repository.findOwnedByPublicId(ownerId, id)
+    if (!existing) throw new ResourceNotFoundError('Document not found')
+
     const record = await this.repository.updateContent(ownerId, id, contentJson)
     if (!record) throw new ResourceNotFoundError('Document not found')
+
+    // Auto-de títulos: derivar el nombre del contenido solo mientras no
+    // exista un nombre elegido manualmente por el usuario.
+    if (existing.titleAuto) {
+      const derived = this.deriveTitle(contentJson)
+      if (derived && derived !== record.title) {
+        const renamed = await this.repository.setTitle(
+          ownerId,
+          id,
+          derived,
+          true,
+        )
+        if (renamed) return renamed
+      }
+    }
     return record
+  }
+
+  private deriveTitle(contentJson: string): string | null {
+    try {
+      const value = JSON.parse(contentJson) as {
+        content?: CanonicalNode[]
+      } | null
+      return documentTitleFromContent(value?.content ?? [])
+    } catch {
+      return null
+    }
   }
 
   async duplicate(ownerId: string, publicId: string): Promise<DocumentRecord> {

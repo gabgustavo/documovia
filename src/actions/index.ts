@@ -104,12 +104,12 @@ export const server = {
           })
         }
         try {
-          await getDocumentService().saveContent(
+          const document = await getDocumentService().saveContent(
             userId,
             input.publicId,
             input.content,
           )
-          return { ok: true }
+          return { ok: true, title: document.title }
         } catch (error) {
           toActionError(error)
         }

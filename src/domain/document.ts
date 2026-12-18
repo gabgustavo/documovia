@@ -3,6 +3,7 @@ export interface DocumentRecord {
   publicId: string
   ownerId: string
   title: string
+  titleAuto: boolean
   contentJson: string
   schemaVersion: number
   formatVersion: number
@@ -15,6 +16,7 @@ export interface NewDocument {
   publicId: string
   ownerId: string
   title: string
+  titleAuto: boolean
   contentJson: string
   schemaVersion: number
   formatVersion: number

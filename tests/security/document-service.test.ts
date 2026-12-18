@@ -12,11 +12,21 @@ import {
 } from '../../src/infrastructure/db/client'
 import { DrizzleDocumentRepository } from '../../src/infrastructure/db/document-repository'
 import { user } from '../../src/infrastructure/auth/schema'
+import type { CanonicalNode } from '../../src/lib/document/canonical'
 
 const migrationsFolder = join(
   dirname(fileURLToPath(import.meta.url)),
   '../../src/infrastructure/db/migrations',
 )
+
+function contentJson(nodes: CanonicalNode[]): string {
+  return JSON.stringify({
+    kind: 'documovia-document',
+    schemaVersion: 1,
+    formatVersion: 1,
+    content: nodes,
+  })
+}
 
 describe('DocumentService authorization', () => {
   let bundle: DatabaseBundle
@@ -107,5 +117,58 @@ describe('DocumentService authorization', () => {
     expect(copy.publicId).not.toBe(original.publicId)
     expect(copy.title).toContain('Original')
     expect(await service.getOwned('owner', copy.publicId)).not.toBeNull()
+  })
+
+  it('auto-generates the title from a heading and stops after manual rename', async () => {
+    const created = await service.create('owner')
+    expect(created.title).toBe('Documento sin título')
+    expect(created.titleAuto).toBe(true)
+
+    await service.saveContent(
+      'owner',
+      created.publicId,
+      contentJson([
+        { type: 'heading', content: [{ type: 'text', text: 'Informe Anual' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Resumen' }] },
+      ]),
+    )
+    let updated = await service.getOwned('owner', created.publicId)
+    expect(updated.title).toBe('Informe Anual')
+
+    // A manual title is never overwritten by autosave.
+    await service.rename('owner', created.publicId, 'Mi informe manual')
+    await service.saveContent(
+      'owner',
+      created.publicId,
+      contentJson([
+        { type: 'heading', content: [{ type: 'text', text: 'Otro título' }] },
+      ]),
+    )
+    updated = await service.getOwned('owner', created.publicId)
+    expect(updated.title).toBe('Mi informe manual')
+    expect(updated.titleAuto).toBe(false)
+  })
+
+  it('derives the title from the first ten words without headings', async () => {
+    const created = await service.create('owner')
+    await service.saveContent(
+      'owner',
+      created.publicId,
+      contentJson([
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'uno dos tres cuatro cinco seis siete ocho nueve diez once doce',
+            },
+          ],
+        },
+      ]),
+    )
+    const updated = await service.getOwned('owner', created.publicId)
+    expect(updated.title).toBe(
+      'uno dos tres cuatro cinco seis siete ocho nueve diez',
+    )
   })
 })

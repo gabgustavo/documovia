@@ -34,10 +34,11 @@ export interface DocumentRepository {
     publicId: string,
     contentJson: string,
   ): Promise<DocumentRecord | null>
-  rename(
+  setTitle(
     ownerId: string,
     publicId: string,
     title: string,
+    titleAuto: boolean,
   ): Promise<DocumentRecord | null>
   softDelete(ownerId: string, publicId: string): Promise<boolean>
   duplicate(

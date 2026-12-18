@@ -17,6 +17,9 @@ export const document = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
+    titleAuto: integer('title_auto', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     contentJson: text('content_json').notNull(),
     schemaVersion: integer('schema_version').notNull().default(1),
     formatVersion: integer('format_version').notNull().default(1),
