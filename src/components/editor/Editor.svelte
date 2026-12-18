@@ -46,6 +46,7 @@
   let emojiOpen = $state(false)
   let shapeOpen = $state(false)
   let activeTable = $state(false)
+  let blockType = $state('paragraph')
   let title = $state(initialTitle)
   let editor: Editor | undefined = $state(undefined)
   let element: HTMLDivElement | undefined
@@ -146,12 +147,27 @@
         scheduleSave()
         syncTableState()
       },
-      onSelectionUpdate: () => syncTableState(),
+      onSelectionUpdate: () => {
+        syncTableState()
+        syncBlockType()
+      },
     })
+    syncBlockType()
   })
 
   function syncTableState() {
     activeTable = editor?.isActive('table') ?? false
+  }
+
+  function syncBlockType() {
+    if (!editor) return
+    for (let level = 1; level <= 6; level += 1) {
+      if (editor.isActive('heading', { level })) {
+        blockType = String(level)
+        return
+      }
+    }
+    blockType = 'paragraph'
   }
 
   function scheduleSave() {
@@ -220,6 +236,7 @@
     if (!editor) return
     if (value === 'paragraph') editor.chain().focus().setParagraph().run()
     else editor.chain().focus().toggleHeading({ level: Number(value) }).run()
+    syncBlockType()
   }
 
   function applyFontFamily(event: Event) {
@@ -369,7 +386,7 @@
     </div>
 
     <div class="group">
-      <select class="block" aria-label="Estilo de párrafo" disabled={!editor} onchange={applyBlock}>
+      <select class="block" aria-label="Estilo de párrafo" disabled={!editor} bind:value={blockType} onchange={applyBlock}>
         <option value="paragraph">Párrafo</option>
         <option value="1">Título 1</option>
         <option value="2">Título 2</option>
