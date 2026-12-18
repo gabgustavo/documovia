@@ -14,6 +14,9 @@ importers:
       '@astrojs/svelte':
         specifier: 9.1.7
         version: 9.1.7(@types/node@26.6.12)(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(esbuild@0.28.2)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
+      '@fontsource-variable/manrope':
+        specifier: 5.3.2
+        version: 5.3.2
       '@tiptap/core':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/pm@3.35.3)
@@ -26,6 +29,9 @@ importers:
       '@tiptap/extension-image':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-link':
+        specifier: 3.35.3
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/extension-table':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
@@ -1056,6 +1062,9 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/manrope@5.3.2':
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4467,6 +4476,8 @@ snapshots:
   '@exodus/bytes@1.16.0(@noble/hashes@2.5.0)':
     optionalDependencies:
       '@noble/hashes': 2.5.0
+
+  '@fontsource-variable/manrope@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
