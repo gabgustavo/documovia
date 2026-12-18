@@ -1,0 +1,226 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm install *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm run *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm exec *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": ".env.example", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    {
+      "action": "external_directory",
+      "resource": "/tmp/opencode/*",
+      "effect": "allow",
+    },
+  ],
+  "agents": {
+    "orchestrator": {
+      "mode": "primary",
+      "description": "Orquestador principal: coordina fases, tareas, agentes, integración y progreso",
+      "permissions": [
+        { "action": "edit", "resource": "AGENTS.md", "effect": "deny" },
+        { "action": "edit", "resource": "LICENSE.md", "effect": "deny" },
+        { "action": "edit", "resource": "logo.png", "effect": "deny" },
+        { "action": "edit", "resource": "icon.png", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+      ],
+    },
+    "architecture": {
+      "mode": "subagent",
+      "description": "Arquitectura, selección tecnológica, ADR y análisis de riesgos (solo lectura)",
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }],
+    },
+    "backend": {
+      "mode": "subagent",
+      "description": "Casos de uso, API/Actions, validación y manejo de errores",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        {
+          "action": "edit",
+          "resource": "src/application/**",
+          "effect": "allow",
+        },
+        { "action": "edit", "resource": "src/actions/**", "effect": "allow" },
+        { "action": "edit", "resource": "src/pages/api/**", "effect": "allow" },
+      ],
+    },
+    "frontend": {
+      "mode": "subagent",
+      "description": "Interfaces Astro, navegación, estado y diseño responsivo",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "src/pages/**", "effect": "allow" },
+        { "action": "edit", "resource": "src/layouts/**", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "src/components/**",
+          "effect": "allow",
+        },
+      ],
+    },
+    "ui-ux": {
+      "mode": "subagent",
+      "description": "Sistema de diseño, accesibilidad WCAG 2.2 AA, mobile first y temas",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "src/styles/**", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "src/components/ui/**",
+          "effect": "allow",
+        },
+      ],
+    },
+    "editor": {
+      "mode": "subagent",
+      "description": "Integración de Tiptap, tablas, imágenes y firmas manuscritas",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        {
+          "action": "edit",
+          "resource": "src/components/editor/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "src/lib/editor/**",
+          "effect": "allow",
+        },
+      ],
+    },
+    "document": {
+      "mode": "subagent",
+      "description": "Representación canónica, importación/exportación HTML y generación PDF",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        {
+          "action": "edit",
+          "resource": "src/lib/document/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "src/application/import/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "src/application/export/**",
+          "effect": "allow",
+        },
+      ],
+    },
+    "database": {
+      "mode": "subagent",
+      "description": "Esquema Drizzle, migraciones, UUID, índices y repositorios",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "src/domain/**", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "src/infrastructure/db/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "tests/database/**",
+          "effect": "allow",
+        },
+      ],
+    },
+    "security": {
+      "mode": "subagent",
+      "description": "Autenticación, autorización por propiedad, sanitización y seguridad de archivos",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        {
+          "action": "edit",
+          "resource": "src/infrastructure/auth/**",
+          "effect": "allow",
+        },
+        { "action": "edit", "resource": "src/lib/authz.ts", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "src/middleware.ts",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "tests/security/**",
+          "effect": "allow",
+        },
+      ],
+    },
+    "pwa": {
+      "mode": "subagent",
+      "description": "Manifest, service worker, iconos y estrategia offline",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "astro.config.mjs", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "public/manifest.webmanifest",
+          "effect": "allow",
+        },
+        { "action": "edit", "resource": "public/icons/**", "effect": "allow" },
+        { "action": "edit", "resource": "src/pwa.ts", "effect": "allow" },
+      ],
+    },
+    "qa": {
+      "mode": "subagent",
+      "description": "Pruebas unitarias, integración, e2e, seguridad y accesibilidad",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "tests/**", "effect": "allow" },
+        { "action": "edit", "resource": "vitest.config.ts", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "playwright.config.ts",
+          "effect": "allow",
+        },
+      ],
+    },
+    "code-review": {
+      "mode": "subagent",
+      "description": "Revisión de calidad, mantenibilidad y seguridad (solo lectura)",
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }],
+    },
+    "devops": {
+      "mode": "subagent",
+      "description": "Docker, CI, configuración, despliegue, backups y observabilidad",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "Dockerfile", "effect": "allow" },
+        {
+          "action": "edit",
+          "resource": "docker-compose.yml",
+          "effect": "allow",
+        },
+        { "action": "edit", "resource": ".github/**", "effect": "allow" },
+        { "action": "edit", "resource": ".env.example", "effect": "allow" },
+        { "action": "edit", "resource": "scripts/**", "effect": "allow" },
+      ],
+    },
+    "documentation": {
+      "mode": "subagent",
+      "description": "README, ADR, documentación técnica y registro de progreso",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "docs/**", "effect": "allow" },
+        { "action": "edit", "resource": "README.md", "effect": "allow" },
+      ],
+    },
+  },
+  "instructions": ["docs/development/conventions.md"],
+  "worktree": {
+    "directory": "../documovia-worktrees",
+  },
+}
