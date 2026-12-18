@@ -178,22 +178,22 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 
 ## Resumen de estados
 
-| ID    | Estado        | Notas                                                              |
-| ----- | ------------- | ------------------------------------------------------------------ |
-| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                   |
-| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                               |
-| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3          |
-| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                             |
-| F1-05 | `done`        | UUID v4 + repositorios + tests                                     |
-| F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales    |
-| F1-07 | `in_progress` | Propiedad aplicada y testeada; HTTP 404 en rutas en Fase 2         |
-| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta              |
-| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2                |
-| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                           |
-| F1-11 | `pending`     | Edición offline no iniciada                                        |
-| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests                 |
-| F1-13 | `done`        | CI configurada                                                     |
-| F1-14 | `pending`     | PoC de alto riesgo no ejecutadas                                   |
+| ID    | Estado        | Notas                                                           |
+| ----- | ------------- | --------------------------------------------------------------- |
+| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                |
+| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                            |
+| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3       |
+| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                          |
+| F1-05 | `done`        | UUID v4 + repositorios + tests                                  |
+| F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales |
+| F1-07 | `in_progress` | Propiedad aplicada y testeada; HTTP 404 en rutas en Fase 2      |
+| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta         |
+| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2             |
+| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                        |
+| F1-11 | `pending`     | Edición offline no iniciada                                     |
+| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests              |
+| F1-13 | `done`        | CI configurada                                                  |
+| F1-14 | `pending`     | PoC de alto riesgo no ejecutadas                                |
 
 `F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` y `F1-14` no han comenzado.
 
