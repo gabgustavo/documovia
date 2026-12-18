@@ -25,6 +25,7 @@ const ALLOWED_NODE_TYPES = new Set([
   'tableHeader',
   'image',
   'signature',
+  'shape',
 ])
 
 const ALLOWED_MARK_TYPES = new Set([

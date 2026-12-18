@@ -206,12 +206,6 @@ const hasDocs = documents.length > 0
               const preview = previewFromDocumentJson(document.contentJson)
               return (
                 <li class="card">
-                  <input
-                    type="checkbox"
-                    class="doc-check"
-                    data-id={document.publicId}
-                    aria-label={`Seleccionar ${document.title}`}
-                  />
                   <a
                     class="thumb"
                     href={`/documents/${document.publicId}`}
@@ -228,6 +222,14 @@ const hasDocs = documents.length > 0
                     <time datetime={document.updatedAt}>
                       {formatDate(document.updatedAt)}
                     </time>
+                  </div>
+                  <div class="card-footer">
+                    <input
+                      type="checkbox"
+                      class="doc-check"
+                      data-id={document.publicId}
+                      aria-label={`Seleccionar ${document.title}`}
+                    />
                     <div class="row-actions">
                       <button
                         class="btn btn-ghost btn-icon"
@@ -703,21 +705,22 @@ const hasDocs = documents.length > 0
   .card .row-actions {
     display: flex;
     justify-content: flex-end;
-    margin-block-start: var(--space-2);
   }
 
-  .card {
-    position: relative;
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--color-border);
   }
 
-  .card .doc-check {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    z-index: 2;
+  .card-footer .doc-check {
     width: 1.1rem;
     height: 1.1rem;
     accent-color: var(--color-primary);
+    cursor: pointer;
   }
 
   .check-col {

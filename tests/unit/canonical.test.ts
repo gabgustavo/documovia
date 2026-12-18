@@ -30,4 +30,19 @@ describe('canonical document', () => {
   it('stamps the active schema version', () => {
     expect(emptyDocument().schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
   })
+
+  it('accepts a shape node with editable text', () => {
+    const document = emptyDocument()
+    document.content = [
+      {
+        type: 'shape',
+        attrs: { variant: 'circle', background: '#EFF6FF', align: 'center' },
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'Texto' }] },
+        ],
+      },
+    ]
+    const parsed = parseCanonicalDocument(serializeCanonicalDocument(document))
+    expect(parsed.content[0]?.type).toBe('shape')
+  })
 })

@@ -66,6 +66,38 @@
   break-inside: avoid;
 }
 
+.document [data-shape] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1.5rem;
+  margin-block: 1rem;
+  text-align: center;
+}
+
+.document [data-shape][data-variant='rounded'] {
+  border-radius: 1rem;
+}
+
+.document [data-shape][data-variant='square'] {
+  border-radius: 0;
+}
+
+.document [data-shape][data-variant='pill'] {
+  border-radius: 999px;
+}
+
+.document [data-shape][data-variant='circle'] {
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+
+.document [data-shape] > p:first-child {
+  margin: 0;
+}
+
 @media print {
   @page {
     size: A4;

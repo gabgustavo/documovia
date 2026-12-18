@@ -19,6 +19,9 @@
     serializeCanonicalDocument,
     type CanonicalNode,
   } from '../../lib/document/canonical'
+  import { Shape, type ShapeVariant } from '../../lib/editor/shape'
+  import EmojiPicker from './EmojiPicker.svelte'
+  import ShapePicker from './ShapePicker.svelte'
   import SignaturePad from './SignaturePad.svelte'
   import TablePicker from './TablePicker.svelte'
   import ToolbarIcon from './ToolbarIcon.svelte'
@@ -39,6 +42,8 @@
   let tablePickerOpen = $state(false)
   let linkOpen = $state(false)
   let linkValue = $state('')
+  let emojiOpen = $state(false)
+  let shapeOpen = $state(false)
   let activeTable = $state(false)
   let title = $state(initialTitle)
   let editor: Editor | undefined = $state(undefined)
@@ -64,6 +69,7 @@
         TableRow,
         TableHeader,
         TableCell,
+        Shape,
       ],
       content: { type: 'doc', content },
       onUpdate: () => {
@@ -197,6 +203,17 @@
 
   function removeTable() {
     editor?.chain().focus().deleteTable().run()
+    scheduleSave()
+  }
+
+  function insertEmoji(emoji: string) {
+    editor?.chain().focus().insertContent(emoji).run()
+    emojiOpen = false
+  }
+
+  function insertShape(attrs: { variant: ShapeVariant; background: string }) {
+    editor?.chain().focus().insertShape(attrs).run()
+    shapeOpen = false
     scheduleSave()
   }
 
@@ -336,6 +353,26 @@
             <input class="input" bind:value={linkValue} placeholder="https://ejemplo.com" aria-label="URL del enlace" />
             <button class="btn btn-primary" type="button" onclick={applyLink}>Aplicar</button>
             <button class="btn btn-ghost" type="button" onclick={removeLink}>Quitar</button>
+          </div>
+        {/if}
+      </div>
+      <div class="emoji-wrap">
+        <button type="button" class="tool" aria-label="Insertar emoji" title="Insertar emoji" disabled={!editor} onclick={() => (emojiOpen = !emojiOpen)}>
+          <span class="glyph">😀</span>
+        </button>
+        {#if emojiOpen}
+          <div class="emoji-pop">
+            <EmojiPicker oninsert={insertEmoji} />
+          </div>
+        {/if}
+      </div>
+      <div class="shape-wrap">
+        <button type="button" class="tool" aria-label="Insertar forma" title="Insertar forma" disabled={!editor} onclick={() => (shapeOpen = !shapeOpen)}>
+          <span class="glyph glyph-shape"></span>
+        </button>
+        {#if shapeOpen}
+          <div class="shape-pop">
+            <ShapePicker onselect={insertShape} />
           </div>
         {/if}
       </div>
@@ -480,18 +517,30 @@
   }
 
   .table-wrap,
-  .link-wrap {
+  .link-wrap,
+  .emoji-wrap,
+  .shape-wrap {
     position: relative;
     display: flex;
   }
 
   .table-picker-pop,
-  .link-pop {
+  .link-pop,
+  .emoji-pop,
+  .shape-pop {
     position: absolute;
     top: 100%;
     left: 0;
     z-index: 40;
     margin-top: var(--space-1);
+  }
+
+  .glyph-shape {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.7rem;
+    border: 1.5px solid currentColor;
+    border-radius: 3px 8px 5px 6px;
   }
 
   .link-pop {
@@ -631,6 +680,81 @@
     font-family: var(--font-serif);
     font-size: 1.0625rem;
     line-height: 1.8;
+  }
+
+  .content :global(table) {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+    margin-block: 1rem;
+  }
+
+  .content :global(th),
+  .content :global(td) {
+    border: 1px solid var(--color-border-strong);
+    padding: 0.5rem 0.75rem;
+    min-width: 2.5rem;
+    vertical-align: top;
+    position: relative;
+  }
+
+  .content :global(th) {
+    background: var(--color-surface-muted);
+    font-weight: 700;
+  }
+
+  .content :global(.selectedCell) {
+    background: var(--color-primary-soft);
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .content :global(.column-resize-handle) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -2px;
+    width: 4px;
+    background: var(--color-primary);
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .content :global(.column-resize-handle:hover),
+  .content :global(.resize-cursor) {
+    opacity: 1;
+  }
+
+  .content :global([data-shape]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 1.5rem;
+    margin-block: 1rem;
+    text-align: center;
+  }
+
+  .content :global([data-shape][data-variant='rounded']) {
+    border-radius: 1rem;
+  }
+
+  .content :global([data-shape][data-variant='square']) {
+    border-radius: 0;
+  }
+
+  .content :global([data-shape][data-variant='pill']) {
+    border-radius: 999px;
+  }
+
+  .content :global([data-shape][data-variant='circle']) {
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+
+  .content :global([data-shape] > p:first-child) {
+    margin: 0;
   }
 
   .footer {
