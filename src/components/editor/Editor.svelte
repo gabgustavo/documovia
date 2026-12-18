@@ -18,6 +18,7 @@
     serializeCanonicalDocument,
     type CanonicalNode,
   } from '../../lib/document/canonical'
+  import SignaturePad from './SignaturePad.svelte'
 
   interface Props {
     publicId: string
@@ -29,6 +30,7 @@
   const SAVE_DELAY_MS = 1_000
 
   let status: 'saved' | 'pending' | 'saving' | 'error' = $state('saved')
+  let showSignature = $state(false)
   let editor: Editor | undefined
   let element: HTMLDivElement | undefined
   let fileInput: HTMLInputElement | undefined
@@ -106,16 +108,26 @@
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
+    await insertResource(file, 'image', file.name)
+  }
+
+  async function insertResource(file: File, kind: 'image' | 'signature', alt: string) {
     const data = new FormData()
     data.set('publicId', publicId)
     data.set('file', file)
-    const result = await actions.documents.uploadImage(data)
+    data.set('kind', kind)
+    const result = await actions.documents.uploadResource(data)
     if (result.error || !result.data) {
       status = 'error'
       return
     }
-    editor?.chain().focus().setImage({ src: result.data.url, alt: file.name }).run()
+    editor?.chain().focus().setImage({ src: result.data.url, alt }).run()
     scheduleSave()
+  }
+
+  async function handleSignature(file: File) {
+    showSignature = false
+    await insertResource(file, 'signature', 'Firma')
   }
 
   onDestroy(() => {
@@ -148,12 +160,34 @@
       hidden
       onchange={handleImageFile}
     />
+    <button
+      type="button"
+      aria-label="Insertar firma manuscrita"
+      title="Insertar firma manuscrita"
+      onclick={() => (showSignature = true)}
+    >signature</button>
   </div>
 
   <div class="content" bind:this={element} aria-label="Contenido del documento"></div>
 
-  <p class="status" role="status" aria-live="polite">{statusLabel()}</p>
+  <div class="footer">
+    <p class="status" role="status" aria-live="polite">{statusLabel()}</p>
+    <button
+      type="button"
+      class="save"
+      disabled={!editor || status === 'saving'}
+      onclick={() => save()}
+    >Guardar ahora</button>
+  </div>
 </div>
+
+{#if showSignature}
+  <div class="overlay" role="presentation" onclick={() => (showSignature = false)}>
+    <div class="dialog" role="presentation" onclick={(event) => event.stopPropagation()}>
+      <SignaturePad onconfirm={handleSignature} oncancel={() => (showSignature = false)} />
+    </div>
+  </div>
+{/if}
 
 <style>
   .editor {
@@ -197,13 +231,52 @@
     line-height: 1.7;
   }
 
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
   .status {
     margin: 0;
     font-size: 0.875rem;
     color: var(--color-text-muted);
   }
 
+  .save {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .editor[data-status='error'] .status {
     color: var(--color-danger);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(15 23 42 / 55%);
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    z-index: 50;
+  }
+
+  .dialog {
+    width: min(100%, 34rem);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    box-shadow: var(--shadow-md);
   }
 </style>

@@ -120,9 +120,13 @@ export const server = {
       },
     }),
 
-    uploadImage: defineAction({
+    uploadResource: defineAction({
       accept: 'form',
-      input: z.object({ publicId: z.string(), file: z.instanceof(File) }),
+      input: z.object({
+        publicId: z.string(),
+        file: z.instanceof(File),
+        kind: z.enum(['image', 'signature']).catch('image'),
+      }),
       handler: async (input, context) => {
         const userId = requireUserId(context.locals.user)
 
@@ -149,7 +153,7 @@ export const server = {
               publicId: resourcePublicId,
               ownerId: userId,
               documentId: document.id,
-              kind: 'image',
+              kind: input.kind,
               mimeType: input.file.type,
               width: dimensions.width,
               height: dimensions.height,
