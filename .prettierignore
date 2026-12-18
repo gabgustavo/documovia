@@ -6,5 +6,6 @@ dist
 .astro
 assets/original
 public/icons
+src/infrastructure/db/migrations
 *.png
 *.ico
