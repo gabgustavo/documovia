@@ -2,7 +2,10 @@
 import AppHeader from '../../components/AppHeader.astro'
 import Layout from '../../layouts/Layout.astro'
 import { getDocumentService } from '../../lib/container'
-import { previewFromDocumentJson } from '../../lib/document/plain-text'
+import {
+  firstImageSrcFromJson,
+  previewFromDocumentJson,
+} from '../../lib/document/plain-text'
 import type { DocumentSort } from '../../application/documents/document-repository'
 
 if (!Astro.locals.user) {
@@ -215,6 +218,9 @@ const hasDocs = documents.length > 0
           <ul class="grid">
             {documents.map((document) => {
               const preview = previewFromDocumentJson(document.contentJson)
+              const previewImage = preview
+                ? null
+                : firstImageSrcFromJson(document.contentJson)
               return (
                 <li class="card">
                   <a
@@ -222,7 +228,11 @@ const hasDocs = documents.length > 0
                     href={`/documents/${document.publicId}`}
                     aria-label={`Abrir ${document.title}`}
                   >
-                    {preview || (
+                    {previewImage ? (
+                      <img src={previewImage} alt="" loading="lazy" />
+                    ) : preview ? (
+                      preview
+                    ) : (
                       <span class="placeholder">Documento vacío</span>
                     )}
                   </a>
@@ -799,6 +809,17 @@ const hasDocs = documents.length > 0
 
   .thumb:hover {
     text-decoration: none;
+  }
+
+  .thumb:has(img) {
+    padding: 0;
+  }
+
+  .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .placeholder {

@@ -68,3 +68,36 @@ export function previewFromDocumentJson(
     return ''
   }
 }
+
+function findImage(node: CanonicalNode): string | null {
+  if (node.type === 'image' || node.type === 'signature') {
+    const src = node.attrs?.src
+    return typeof src === 'string' && src.trim() ? src : null
+  }
+  for (const child of node.content ?? []) {
+    const found = findImage(child)
+    if (found) return found
+  }
+  return null
+}
+
+/** Returns the src of the first image/signature in the document, or null. */
+export function firstImageSrc(content: CanonicalNode[]): string | null {
+  for (const node of content) {
+    const found = findImage(node)
+    if (found) return found
+  }
+  return null
+}
+
+/** JSON-tolerant variant of {@link firstImageSrc} for persisted documents. */
+export function firstImageSrcFromJson(contentJson: string): string | null {
+  try {
+    const value = JSON.parse(contentJson) as {
+      content?: CanonicalNode[]
+    } | null
+    return firstImageSrc(value?.content ?? [])
+  } catch {
+    return null
+  }
+}
