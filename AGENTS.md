@@ -1,6 +1,46 @@
 
 # Documovia — AGENTS.md
 
+Documovia cuenta con un logotipo y un icono oficiales,
+ubicados inicialmente en la raíz del repositorio.
+
+Antes de implementar la interfaz:
+
+- Identificar los archivos originales del logotipo y del icono.
+- Verificar sus formatos, dimensiones y transparencia.
+- Conservar una copia de los recursos originales.
+- Organizar los recursos gráficos según las convenciones
+  del framework seleccionado.
+- Utilizar exclusivamente la identidad visual proporcionada.
+
+El logotipo deberá utilizarse donde corresponda:
+
+- Pantalla de inicio de sesión.
+- Pantalla de registro.
+- Encabezado de la aplicación.
+- Página de presentación del producto.
+- Documentación y README.md.
+
+El icono deberá utilizarse para:
+
+- Favicon.
+- Iconos de instalación de la PWA.
+- Web App Manifest.
+- Apple Touch Icon.
+- Iconos maskable cuando corresponda.
+
+Generar las variantes y dimensiones necesarias sin alterar
+las proporciones ni la identidad visual original.
+
+Garantizar una correcta visualización tanto en modo claro
+como en modo oscuro.
+
+No modificar, rediseñar, sustituir ni eliminar los recursos
+originales sin autorización explícita del propietario.
+
+No incorporar el logotipo de Documovia dentro de los
+documentos creados o exportados por los usuarios.
+
 > Documentos sin límites.
 >
 > Documents without boundaries.
@@ -982,6 +1022,23 @@ Evaluar design tokens para:
 - Estados interactivos.
 
 Evitar valores visuales duplicados innecesariamente.
+
+### 16.5. Paleta de colores corporativos
+
+Utilizar como referencia inicial:
+
+- Azul principal: #2563EB.
+- Turquesa secundario: #14B8A6.
+- Azul oscuro: #0F172A.
+- Blanco suave: #F8FAFC.
+
+Centralizar los colores mediante design tokens o variables CSS.
+
+Adaptar las variantes de color según los requisitos de
+accesibilidad, contraste y temas visuales.
+
+No modificar permanentemente la identidad corporativa
+sin autorización del propietario.
 
 ## 17. Progressive Web App
 
