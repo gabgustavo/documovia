@@ -44,16 +44,42 @@
     { id: 'h1', label: 'Título 1', run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
     { id: 'h2', label: 'Título 2', run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
     { id: 'h3', label: 'Título 3', run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
+    { id: 'h4', label: 'Título 4', run: (e) => e.chain().focus().toggleHeading({ level: 4 }).run() },
+    { id: 'h5', label: 'Título 5', run: (e) => e.chain().focus().toggleHeading({ level: 5 }).run() },
+    { id: 'h6', label: 'Título 6', run: (e) => e.chain().focus().toggleHeading({ level: 6 }).run() },
     { id: 'bulletList', label: 'Lista', run: (e) => e.chain().focus().toggleBulletList().run() },
     { id: 'orderedList', label: 'Lista numerada', run: (e) => e.chain().focus().toggleOrderedList().run() },
     { id: 'blockquote', label: 'Cita', run: (e) => e.chain().focus().toggleBlockquote().run() },
     { id: 'codeBlock', label: 'Código', run: (e) => e.chain().focus().toggleCodeBlock().run() },
     { id: 'horizontalRule', label: 'Separador', run: (e) => e.chain().focus().setHorizontalRule().run() },
     { id: 'table', label: 'Tabla', run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+    { id: 'alignLeft', label: 'Alinear izquierda', run: (e) => e.chain().focus().setTextAlign('left').run() },
+    { id: 'alignCenter', label: 'Centrar', run: (e) => e.chain().focus().setTextAlign('center').run() },
+    { id: 'alignRight', label: 'Alinear derecha', run: (e) => e.chain().focus().setTextAlign('right').run() },
+    { id: 'alignJustify', label: 'Justificar', run: (e) => e.chain().focus().setTextAlign('justify').run() },
+    {
+      id: 'link',
+      label: 'Enlace',
+      run: (e) => {
+        const url = window.prompt('URL del enlace', 'https://')
+        if (url === null) return
+        if (url === '') {
+          e.chain().focus().unsetLink().run()
+          return
+        }
+        e.chain().focus().setLink({ href: url }).run()
+      },
+    },
     { id: 'undo', label: 'Deshacer', run: (e) => e.chain().focus().undo().run() },
     { id: 'redo', label: 'Rehacer', run: (e) => e.chain().focus().redo().run() },
     { id: 'clear', label: 'Limpiar formato', run: (e) => e.chain().focus().unsetAllMarks().clearNodes().run() },
   ]
+
+  function setTextColor(event: Event) {
+    const input = event.currentTarget as HTMLInputElement
+    editor?.chain().focus().setColor(input.value).run()
+    scheduleSave()
+  }
 
   onMount(() => {
     if (!element) return
@@ -166,6 +192,10 @@
       title="Insertar firma manuscrita"
       onclick={() => (showSignature = true)}
     >signature</button>
+    <label class="color" title="Color de texto">
+      <span aria-hidden="true">color</span>
+      <input type="color" value="#0f172a" onchange={setTextColor} aria-label="Color de texto" />
+    </label>
   </div>
 
   <div class="content" bind:this={element} aria-label="Contenido del documento"></div>
@@ -218,6 +248,25 @@
 
   .toolbar button:hover {
     border-color: var(--color-border);
+  }
+
+  .color {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+
+  .color input {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
   }
 
   .content {
