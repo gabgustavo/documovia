@@ -22,6 +22,8 @@ export function getDocumentService(): DocumentService {
 }
 
 export function getStorageProvider(): StorageProvider {
-  storageProvider ??= new LocalStorageProvider(process.env.UPLOAD_DIR ?? './data/uploads')
+  storageProvider ??= new LocalStorageProvider(
+    process.env.UPLOAD_DIR ?? './data/uploads',
+  )
   return storageProvider
 }

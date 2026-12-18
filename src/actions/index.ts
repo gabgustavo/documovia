@@ -131,11 +131,17 @@ export const server = {
         try {
           dimensions = validateImage(bytes, input.file.type)
         } catch {
-          throw new ActionError({ code: 'BAD_REQUEST', message: 'Invalid image' })
+          throw new ActionError({
+            code: 'BAD_REQUEST',
+            message: 'Invalid image',
+          })
         }
 
         try {
-          const document = await getDocumentService().getOwned(userId, input.publicId)
+          const document = await getDocumentService().getOwned(
+            userId,
+            input.publicId,
+          )
           const resourcePublicId = newPublicId()
           await getStorageProvider().put(resourcePublicId, bytes)
           try {
@@ -156,7 +162,10 @@ export const server = {
             throw error
           }
 
-          return { url: `/resources/${resourcePublicId}`, publicId: resourcePublicId }
+          return {
+            url: `/resources/${resourcePublicId}`,
+            publicId: resourcePublicId,
+          }
         } catch (error) {
           toActionError(error)
         }

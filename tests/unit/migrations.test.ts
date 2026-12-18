@@ -4,7 +4,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createDatabase, type DatabaseBundle } from '../../src/infrastructure/db/client'
+import {
+  createDatabase,
+  type DatabaseBundle,
+} from '../../src/infrastructure/db/client'
 
 const migrationsFolder = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -27,7 +30,9 @@ describe('database migrations', () => {
 
   it('creates every table required by the auth and document layers', () => {
     const rows = bundle.sqlite
-      .prepare("select name from sqlite_master where type = 'table' order by name")
+      .prepare(
+        "select name from sqlite_master where type = 'table' order by name",
+      )
       .all() as { name: string }[]
     const names = rows.map((row) => row.name)
 

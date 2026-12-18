@@ -13,7 +13,10 @@ export const GET: APIRoute = async ({ params, locals }) => {
     return new Response(null, { status: 404 })
   }
 
-  const resource = await getDocumentRepository().findOwnedResource(userId, publicId)
+  const resource = await getDocumentRepository().findOwnedResource(
+    userId,
+    publicId,
+  )
   if (!resource) return new Response(null, { status: 404 })
 
   const bytes = await getStorageProvider().get(resource.storageKey)
