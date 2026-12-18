@@ -34,7 +34,7 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 | --------------------------------- | ----------------- |
 | 0 — Investigación y planificación | Completada        |
 | 1 — Fundamentos                   | En implementación |
-| 2 — Administrador de documentos   | En implementación |
+| 2 — Administrador de documentos   | Completada        |
 | 3 — Editor enriquecido            | Pendiente         |
 | 4 — Importación y exportación     | Pendiente         |
 | 5 — Visualizador y PWA            | Pendiente         |
@@ -59,8 +59,8 @@ Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11)
 
 ## Último commit
 
-- `68e562c` — `feat(documents): add protected document list with CRUD actions` (HEAD).
-- Rango integrado de Fase 1 y primer incremento de Fase 2: `a6119e3` (bd/dominio), `28aeb5c` (autenticación), `ebdc57a` (Docker/CI/backups), `35b1198` (seguridad/CSP), `28cb9d6`/`9348716` (PoC de editor y PDF) y `68e562c` (administrador de documentos). La validación local (lint, format, typecheck, `astro check`, 23 tests y build) y las pruebas de humo (autenticación y ruta protegida `/documents`) están en verde.
+- `0ae5bbe` — `feat(documents): add read-only document detail page` (HEAD).
+- Fase 2 completada: `68e562c` (lista protegida + CRUD), `07a5ea5` (cuadrícula, búsqueda, orden y miniaturas) y `0ae5bbe` (página de detalle). La autorización por propiedad está verificada a nivel HTTP (propietario 200, intruso 404, anónimo 302 a `/login`). 26 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
