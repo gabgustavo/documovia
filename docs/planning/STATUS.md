@@ -59,8 +59,8 @@ Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11)
 
 ## Último commit
 
-- `ef52327` — `fix(db): apply migrations automatically on first access` (HEAD).
-- Fase 2 completada (`68e562c`, `07a5ea5`, `0ae5bbe`). Fase 3 en curso: isla Svelte con Tiptap, barra de herramientas, autoguardado, subida de imágenes validada y recurso privado (hasta `0ba6d9f`); corregido el registro de usuarios aplicando migraciones automáticamente (`ef52327`). 29 tests y validaciones locales en verde.
+- `977831a` — `feat(editor): add headings H4-H6, text alignment, color and links` (HEAD).
+- Fase 3 casi completa: editor Tiptap, formatos (negrita/cursiva/subrayado/tachado, H1–H6, listas, citas, código, separador, tabla, alineación, color, enlaces, limpiar), imágenes con subida validada, **firmas manuscritas** (canvas + pointer events) y **guardado manual + automático** (hasta `977831a`). Corregido registro de usuarios con migraciones automáticas (`ef52327`). 29 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
