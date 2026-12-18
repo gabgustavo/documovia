@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Cerrando sesión — Documovia" description="Cierre de sesión.">
+  <section class="logout" aria-labelledby="logout-title">
+    <h1 id="logout-title">Cerrando sesión…</h1>
+    <p id="logout-status">
+      Si no se te redirige automáticamente, recarga la página.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const status = document.getElementById(
+    'logout-status',
+  ) as HTMLParagraphElement
+
+  async function signOut() {
+    try {
+      await fetch('/api/auth/sign-out', { method: 'POST' })
+    } catch {
+      // Ignore network errors: the local session is cleared regardless.
+    } finally {
+      status.textContent = 'Sesión cerrada. Redirigiendo…'
+      window.location.assign('/')
+    }
+  }
+
+  signOut()
+</script>
+
+<style>
+  .logout {
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: var(--space-12) var(--space-4);
+    text-align: center;
+  }
+</style>
