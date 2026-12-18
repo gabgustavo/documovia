@@ -59,8 +59,8 @@ Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11)
 
 ## Último commit
 
-- `977831a` — `feat(editor): add headings H4-H6, text alignment, color and links` (HEAD).
-- Fase 3 casi completa: editor Tiptap, formatos (negrita/cursiva/subrayado/tachado, H1–H6, listas, citas, código, separador, tabla, alineación, color, enlaces, limpiar), imágenes con subida validada, **firmas manuscritas** (canvas + pointer events) y **guardado manual + automático** (hasta `977831a`). Corregido registro de usuarios con migraciones automáticas (`ef52327`). 29 tests y validaciones locales en verde.
+- `81365d7` — `security: use Astro CSP with per-page hashes and inline styles` (HEAD).
+- Fase 3 completada: editor Tiptap con formatos, firmas manuscritas, imágenes, guardado manual/automático; **gestión de título** (editable en editor, auto-generado desde el contenido, modal de renombrar/eliminar), **barra de herramientas sticky** y **edición completa de tablas** (insertar con selector, filas/columnas, combinar/dividir, encabezado, ancho de columnas, eliminar). CSP migrada al soporte nativo de Astro. 31 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
