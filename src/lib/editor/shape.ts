@@ -1,12 +1,12 @@
-import { mergeAttributes, Node, ResizableNodeView } from '@tiptap/core'
+import { mergeAttributes, Node } from '@tiptap/core'
 
 export type ShapeVariant = 'rounded' | 'square' | 'pill' | 'circle'
+export type ShapeSize = 'small' | 'medium' | 'large'
 
 export interface ShapeAttrs {
   variant: ShapeVariant
   background: string
-  width: string | null
-  height: string | null
+  size: ShapeSize
   align: 'left' | 'center' | 'right' | 'justify'
 }
 
@@ -20,7 +20,7 @@ declare module '@tiptap/core' {
 
 /**
  * A block-level "shape" container (rectangle, pill or circle) that holds
- * editable text on top of a coloured background and can be freely resized.
+ * editable text on top of a coloured background, with three size presets.
  */
 export const Shape = Node.create({
   name: 'shape',
@@ -35,22 +35,25 @@ export const Shape = Node.create({
         default: 'rounded',
         parseHTML: (el) =>
           (el.getAttribute('data-variant') as ShapeVariant) || 'rounded',
+        renderHTML: (attrs) => ({ 'data-variant': attrs.variant as string }),
       },
       background: {
         default: '#EFF6FF',
         parseHTML: (el) => el.style.backgroundColor || '#EFF6FF',
+        renderHTML: (attrs) => ({
+          style: `background-color: ${attrs.background}`,
+        }),
       },
-      width: {
-        default: null,
-        parseHTML: (el) => el.style.width || null,
-      },
-      height: {
-        default: null,
-        parseHTML: (el) => el.style.height || null,
+      size: {
+        default: 'medium',
+        parseHTML: (el) =>
+          (el.getAttribute('data-size') as ShapeSize) || 'medium',
+        renderHTML: (attrs) => ({ 'data-size': attrs.size as string }),
       },
       align: {
         default: 'center',
         parseHTML: (el) => el.getAttribute('data-align') || 'center',
+        renderHTML: (attrs) => ({ 'data-align': attrs.align as string }),
       },
     }
   },
@@ -59,81 +62,8 @@ export const Shape = Node.create({
     return [{ tag: 'div[data-shape]' }]
   },
 
-  renderHTML({ node }) {
-    const attrs = node.attrs as ShapeAttrs
-    const style = [
-      `background-color: ${attrs.background}`,
-      attrs.width ? `width: ${attrs.width}` : '',
-      attrs.height ? `height: ${attrs.height}` : '',
-    ]
-      .filter(Boolean)
-      .join('; ')
-    return [
-      'div',
-      mergeAttributes({
-        'data-shape': '',
-        'data-variant': attrs.variant,
-        'data-align': attrs.align,
-        style,
-      }),
-      0,
-    ]
-  },
-
-  addNodeView() {
-    return ({ node, getPos, editor }) => {
-      const element = document.createElement('div')
-      element.setAttribute('data-shape', '')
-      element.setAttribute('data-variant', node.attrs.variant ?? 'rounded')
-      element.setAttribute('data-align', node.attrs.align ?? 'center')
-      element.style.backgroundColor = node.attrs.background ?? '#EFF6FF'
-      if (node.attrs.width) element.style.width = node.attrs.width
-      if (node.attrs.height) element.style.height = node.attrs.height
-
-      const content = document.createElement('div')
-      content.classList.add('shape-content')
-
-      return new ResizableNodeView({
-        element,
-        contentElement: content,
-        node,
-        editor,
-        getPos,
-        onResize: (width, height) => {
-          element.style.width = `${width}px`
-          element.style.height = `${height}px`
-        },
-        onCommit: (width, height) => {
-          const pos = getPos()
-          if (pos === undefined) return
-          const currentNode = editor.state.doc.nodeAt(pos)
-          if (!currentNode || currentNode.type.name !== 'shape') return
-          editor.view.dispatch(
-            editor.state.tr.setNodeMarkup(pos, undefined, {
-              ...currentNode.attrs,
-              width: `${width}px`,
-              height: `${height}px`,
-            }),
-          )
-        },
-        onUpdate: (updated) => {
-          if (updated.type.name !== 'shape') return false
-          element.setAttribute(
-            'data-variant',
-            updated.attrs.variant ?? 'rounded',
-          )
-          element.setAttribute('data-align', updated.attrs.align ?? 'center')
-          element.style.backgroundColor = updated.attrs.background ?? '#EFF6FF'
-          if (updated.attrs.width) element.style.width = updated.attrs.width
-          if (updated.attrs.height) element.style.height = updated.attrs.height
-          return true
-        },
-        options: {
-          directions: ['bottom-right', 'right', 'bottom'],
-          min: { width: 140, height: 60 },
-        },
-      })
-    }
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { 'data-shape': '' }), 0]
   },
 
   addCommands() {

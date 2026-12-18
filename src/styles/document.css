@@ -73,11 +73,21 @@
   justify-content: center;
   gap: 0.25rem;
   padding: 1.5rem;
-  margin: 1rem auto;
+  margin-block: 1rem;
   text-align: center;
-  min-width: 180px;
+  min-width: 40%;
+}
+
+.document [data-shape][data-size='small'] {
+  max-width: 45%;
+}
+
+.document [data-shape][data-size='medium'] {
+  max-width: 70%;
+}
+
+.document [data-shape][data-size='large'] {
   max-width: 100%;
-  box-sizing: border-box;
 }
 
 .document [data-shape][data-variant='rounded'] {
