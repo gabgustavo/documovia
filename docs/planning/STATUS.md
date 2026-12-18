@@ -40,7 +40,7 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 | 5 — Visualizador y PWA            | Pendiente         |
 | 6 — Calidad y publicación         | Pendiente         |
 
-Estado de tareas: 9 `done`, 3 `in_progress` (F1-06, F1-07, F1-08), 2 `pending` (F1-11, F1-14). Ver `TASKS.md`.
+Estado de tareas: 10 `done`, 2 `in_progress` (F1-06, F1-07), 2 `pending` (F1-11, F1-14). Ver `TASKS.md`.
 
 ## Bloqueos
 
@@ -59,8 +59,8 @@ Estado de tareas: 9 `done`, 3 `in_progress` (F1-06, F1-07, F1-08), 2 `pending` (
 
 ## Último commit
 
-- `04dbbda` — `docs: update project planning status for phase 1` (HEAD).
-- Rango integrado de Fase 1: `a6119e3` (bd/dominio), `28aeb5c` (autenticación), `ebdc57a` (Docker/CI/backups) y `04dbbda` (planificación). La validación local (lint, format, typecheck, `astro check`, 11 tests y build) y la prueba de humo de autenticación (registro/login con Argon2id) están en verde.
+- `35b1198` — `feat(security): add HTML sanitization and strict security headers` (HEAD).
+- Rango integrado de Fase 1: `a6119e3` (bd/dominio), `28aeb5c` (autenticación), `ebdc57a` (Docker/CI/backups), `04dbbda`/`9ece28f` (planificación) y `35b1198` (seguridad/CSP). La validación local (lint, format, typecheck, `astro check`, 16 tests y build) y la prueba de humo de autenticación (registro/login con Argon2id) están en verde.
 
 ## Próximos pasos
 

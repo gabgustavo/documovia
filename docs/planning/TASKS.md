@@ -100,7 +100,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** cabeceras presentes; HTML no confiable saneado; arranque falla con configuración inválida.
 - **Pruebas:** unitarias de saneamiento (XSS) y revisión de cabeceras.
 - **Entregable:** seguridad base y commit `chore:` o `feat(security):`.
-- **Estado:** `in_progress` (validación de archivos e imágenes y `.env.example` listos; CSP/cabeceras y saneamiento DOMPurify pendientes).
+- **Estado:** `done` (saneamiento con DOMPurify+jsdom, cabeceras de seguridad y CSP estricta `script-src 'self'`, scripts y estilos externalizados; la validación de arranque cubre el secreto de autenticación).
 
 ### F1-09 — Configurar sistema de diseño y temas
 
@@ -187,7 +187,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 | F1-05 | `done`        | UUID v4 + repositorios + tests                                     |
 | F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales    |
 | F1-07 | `in_progress` | Propiedad aplicada y testeada; HTTP 404 en rutas en Fase 2         |
-| F1-08 | `in_progress` | Validación de archivos lista; CSP/cabeceras/saneamiento pendientes |
+| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta              |
 | F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2                |
 | F1-10 | `done`        | PWA con `generateSW` y precaché de shell                           |
 | F1-11 | `pending`     | Edición offline no iniciada                                        |
