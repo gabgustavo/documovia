@@ -149,6 +149,26 @@ describe('DocumentService authorization', () => {
     expect(updated.titleAuto).toBe(false)
   })
 
+  it('reverts to auto-naming when the title is cleared', async () => {
+    const created = await service.create('owner', 'Manual')
+    expect(created.titleAuto).toBe(false)
+
+    await service.rename('owner', created.publicId, '   ')
+    let updated = await service.getOwned('owner', created.publicId)
+    expect(updated.title).toBe('Documento sin título')
+    expect(updated.titleAuto).toBe(true)
+
+    await service.saveContent(
+      'owner',
+      created.publicId,
+      contentJson([
+        { type: 'heading', content: [{ type: 'text', text: 'Nuevo título' }] },
+      ]),
+    )
+    updated = await service.getOwned('owner', created.publicId)
+    expect(updated.title).toBe('Nuevo título')
+  })
+
   it('derives the title from the first ten words without headings', async () => {
     const created = await service.create('owner')
     await service.saveContent(

@@ -60,12 +60,14 @@ export class DocumentService {
     title: string,
   ): Promise<DocumentRecord> {
     const id = this.resolveId(publicId)
-    // Manual rename always marks the title as user-owned (never auto-overwritten).
+    const trimmed = title.trim()
+    // Empty title means "no title": revert to auto-generated naming. A real
+    // title is always user-owned and is never auto-overwritten.
     const record = await this.repository.setTitle(
       ownerId,
       id,
-      title.trim() || UNTITLED,
-      false,
+      trimmed || UNTITLED,
+      !trimmed,
     )
     if (!record) throw new ResourceNotFoundError('Document not found')
     return record

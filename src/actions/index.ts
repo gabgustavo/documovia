@@ -11,7 +11,7 @@ import { validateImage } from '../lib/files'
 import { newPublicId } from '../lib/uuid'
 
 const publicId = z.string().min(1)
-const title = z.string().trim().min(1).max(200)
+const title = z.string().trim().max(200)
 
 function toActionError(error: unknown): never {
   if (error instanceof ResourceNotFoundError) {
