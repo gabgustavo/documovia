@@ -79,22 +79,33 @@ const hasDocs = documents.length > 0
             : 'Tu espacio de trabajo'}
         </p>
       </div>
-      <button class="btn btn-primary" type="button" data-action="create">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Nuevo documento
-      </button>
+      <div class="page-actions">
+        <button class="btn btn-ghost" type="button" id="import-button">
+          Importar HTML
+        </button>
+        <input
+          id="import-file"
+          type="file"
+          accept=".html,.htm,text/html"
+          hidden
+        />
+        <button class="btn btn-primary" type="button" data-action="create">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Nuevo documento
+        </button>
+      </div>
     </div>
 
     {!hasDocs && !q ? (

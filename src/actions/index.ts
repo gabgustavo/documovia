@@ -6,6 +6,7 @@ import {
   getDocumentService,
   getExportHtmlService,
   getExportPdfService,
+  getImportHtmlService,
   getStorageProvider,
 } from '../lib/container'
 import { parseCanonicalDocument } from '../lib/document/canonical'
@@ -161,6 +162,25 @@ export const server = {
             input.publicId,
             input.format,
           )
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    importHtml: defineAction({
+      accept: 'form',
+      input: z.object({ file: z.instanceof(File) }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          const html = await input.file.text()
+          const { document } = await getImportHtmlService().importHtml(
+            userId,
+            html,
+            input.file.name,
+          )
+          return { publicId: document.publicId }
         } catch (error) {
           toActionError(error)
         }

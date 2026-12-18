@@ -12,6 +12,27 @@ const deleteTitle = document.querySelector<HTMLElement>('#delete-title')
 const bulkBar = document.querySelector<HTMLElement>('#bulk-bar')
 const bulkCount = document.querySelector<HTMLElement>('#bulk-count')
 
+document
+  .querySelector<HTMLElement>('#import-button')
+  ?.addEventListener('click', () => {
+    document.querySelector<HTMLInputElement>('#import-file')?.click()
+  })
+document
+  .querySelector<HTMLInputElement>('#import-file')
+  ?.addEventListener('change', async (event) => {
+    const input = event.currentTarget as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    const data = new FormData()
+    data.set('file', file)
+    const result = await actions.documents.importHtml(data)
+    if (result.error || !result.data) {
+      return toast(result.error?.message ?? 'No se pudo importar el documento.')
+    }
+    window.location.assign(`/documents/${result.data.publicId}`)
+  })
+
 const selected = new Set<string>()
 
 function toast(message: string) {
