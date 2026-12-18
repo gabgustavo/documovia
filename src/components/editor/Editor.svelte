@@ -20,6 +20,7 @@
     type CanonicalNode,
   } from '../../lib/document/canonical'
   import { Shape, type ShapeVariant } from '../../lib/editor/shape'
+  import { downloadHtmlFile, downloadPdfFile } from '../../lib/download'
   import EmojiPicker from './EmojiPicker.svelte'
   import ShapePicker from './ShapePicker.svelte'
   import SignaturePad from './SignaturePad.svelte'
@@ -125,15 +126,7 @@
       status = 'error'
       return
     }
-    const blob = new Blob([data.html], { type: 'text/html;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = data.filename
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
+    downloadHtmlFile(data.filename, data.html)
   }
 
   async function downloadPdf() {
@@ -142,16 +135,7 @@
       status = 'error'
       return
     }
-    const bytes = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0))
-    const blob = new Blob([bytes], { type: data.mimeType })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = data.filename
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
+    downloadPdfFile(data.filename, data.base64)
   }
 
   function statusLabel(): string {

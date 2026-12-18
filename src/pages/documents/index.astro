@@ -245,6 +245,53 @@ const hasDocs = documents.length > 0
                       <button
                         class="btn btn-ghost btn-icon"
                         type="button"
+                        data-action="export-html"
+                        data-id={document.publicId}
+                        aria-label={`Exportar ${document.title} a HTML`}
+                        title="Exportar HTML"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="m8 7-4 5 4 5"></path>
+                          <path d="m16 7 4 5-4 5"></path>
+                        </svg>
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-icon"
+                        type="button"
+                        data-action="export-pdf"
+                        data-id={document.publicId}
+                        aria-label={`Exportar ${document.title} a PDF`}
+                        title="Exportar PDF"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 3v11"></path>
+                          <path d="m7 10 5 5 5-5"></path>
+                          <path d="M5 21h14"></path>
+                        </svg>
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-icon"
+                        type="button"
                         data-action="rename"
                         data-id={document.publicId}
                         data-title={document.title}
@@ -374,6 +421,53 @@ const hasDocs = documents.length > 0
                     </time>
                   </td>
                   <td class="row-actions">
+                    <button
+                      class="btn btn-ghost btn-icon"
+                      type="button"
+                      data-action="export-html"
+                      data-id={document.publicId}
+                      aria-label={`Exportar ${document.title} a HTML`}
+                      title="Exportar HTML"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m8 7-4 5 4 5"></path>
+                        <path d="m16 7 4 5-4 5"></path>
+                      </svg>
+                    </button>
+                    <button
+                      class="btn btn-ghost btn-icon"
+                      type="button"
+                      data-action="export-pdf"
+                      data-id={document.publicId}
+                      aria-label={`Exportar ${document.title} a PDF`}
+                      title="Exportar PDF"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 3v11"></path>
+                        <path d="m7 10 5 5 5-5"></path>
+                        <path d="M5 21h14"></path>
+                      </svg>
+                    </button>
                     <button
                       class="btn btn-ghost btn-icon"
                       type="button"

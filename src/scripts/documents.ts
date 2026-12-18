@@ -1,4 +1,5 @@
 import { actions } from 'astro:actions'
+import { downloadHtmlFile, downloadPdfFile } from '../lib/download'
 
 const sortSelect = document.querySelector<HTMLSelectElement>(
   'select[data-auto-submit]',
@@ -181,6 +182,27 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
       const { error } = await actions.documents.duplicate({ publicId: id })
       if (error) return toast(error.message ?? 'No se pudo duplicar.')
       window.location.reload()
+      return
+    }
+
+    if (action === 'export-html') {
+      const { data, error } = await actions.documents.exportHtml({
+        publicId: id,
+      })
+      if (error || !data)
+        return toast(error?.message ?? 'No se pudo exportar el HTML.')
+      downloadHtmlFile(data.filename, data.html)
+      return
+    }
+
+    if (action === 'export-pdf') {
+      const { data, error } = await actions.documents.exportPdf({
+        publicId: id,
+        format: 'A4',
+      })
+      if (error || !data)
+        return toast(error?.message ?? 'No se pudo exportar el PDF.')
+      downloadPdfFile(data.filename, data.base64)
       return
     }
 
