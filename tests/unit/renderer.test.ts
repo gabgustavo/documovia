@@ -84,6 +84,23 @@ describe('document renderer', () => {
     expect(html).toContain('data-variant="circle"')
   })
 
+  it('renders resized image width as inline style', () => {
+    const html = renderDocument([
+      {
+        type: 'image',
+        attrs: { src: '/resources/x', alt: '', width: 320, height: 240 },
+      },
+    ])
+    expect(html).toContain('style="width:320px"')
+  })
+
+  it('omits width style for images without an explicit size', () => {
+    const html = renderDocument([
+      { type: 'image', attrs: { src: '/resources/x', alt: '' } },
+    ])
+    expect(html).not.toContain('style="width')
+  })
+
   it('keeps the original src when no resolver is provided', () => {
     const html = renderDocument([sample[4]!])
     expect(html).toContain(

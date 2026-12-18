@@ -111,7 +111,12 @@ function renderNode(node: CanonicalNode, opts: RenderOptions): string {
       const src = String(node.attrs?.src ?? '')
       const resolved = opts.resolveImage ? opts.resolveImage(src) : src
       const alt = escapeAttr(String(node.attrs?.alt ?? ''))
-      return `<img src="${escapeAttr(resolved)}" alt="${alt}">`
+      const width = Number(node.attrs?.width)
+      const size =
+        Number.isFinite(width) && width > 0
+          ? ` style="width:${Math.round(width)}px"`
+          : ''
+      return `<img src="${escapeAttr(resolved)}" alt="${alt}"${size}>`
     }
     case 'shape': {
       const variant = escapeAttr(String(node.attrs?.variant ?? 'rounded'))

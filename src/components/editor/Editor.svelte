@@ -64,7 +64,25 @@
         Color,
         Highlight.configure({ multicolor: true }),
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
-        Image.configure({ allowBase64: true }),
+        Image.configure({
+          allowBase64: true,
+          resize: {
+            enabled: true,
+            directions: [
+              'top',
+              'right',
+              'bottom',
+              'left',
+              'top-right',
+              'top-left',
+              'bottom-right',
+              'bottom-left',
+            ],
+            minWidth: 40,
+            minHeight: 40,
+            alwaysPreserveAspectRatio: true,
+          },
+        }),
         Link.configure({ openOnClick: false }),
         Table.configure({ resizable: true }),
         TableRow,
@@ -746,6 +764,60 @@
   .content :global(.column-resize-handle:hover),
   .content :global(.resize-cursor) {
     opacity: 1;
+  }
+
+  .content :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .content :global([data-resize-container]) {
+    max-width: 100%;
+  }
+
+  .content :global([data-resize-handle]) {
+    position: absolute;
+    z-index: 30;
+    background: var(--color-primary);
+    border-radius: 1px;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .content :global(.ProseMirror-selectednode [data-resize-handle]),
+  .content :global([data-resize-wrapper]:hover [data-resize-handle]) {
+    opacity: 0.9;
+  }
+
+  .content :global([data-resize-handle='top-left']),
+  .content :global([data-resize-handle='top-right']),
+  .content :global([data-resize-handle='bottom-left']),
+  .content :global([data-resize-handle='bottom-right']) {
+    width: 11px;
+    height: 11px;
+  }
+
+  .content :global([data-resize-handle='top-left']),
+  .content :global([data-resize-handle='bottom-right']) {
+    cursor: nwse-resize;
+  }
+
+  .content :global([data-resize-handle='top-right']),
+  .content :global([data-resize-handle='bottom-left']) {
+    cursor: nesw-resize;
+  }
+
+  .content :global([data-resize-handle='left']),
+  .content :global([data-resize-handle='right']) {
+    width: 6px;
+    cursor: ew-resize;
+  }
+
+  .content :global([data-resize-handle='top']),
+  .content :global([data-resize-handle='bottom']) {
+    height: 6px;
+    cursor: ns-resize;
   }
 
   .content :global([data-shape]) {
