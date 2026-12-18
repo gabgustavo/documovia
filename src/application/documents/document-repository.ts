@@ -1,0 +1,42 @@
+import type {
+  DocumentRecord,
+  NewDocument,
+  NewResource,
+  ResourceRecord,
+} from '../../domain/document'
+
+/** Persistence port for documents and their private resources. */
+export interface DocumentRepository {
+  create(input: NewDocument): Promise<DocumentRecord>
+  findOwnedByPublicId(
+    ownerId: string,
+    publicId: string,
+  ): Promise<DocumentRecord | null>
+  listByOwner(ownerId: string): Promise<DocumentRecord[]>
+  updateContent(
+    ownerId: string,
+    publicId: string,
+    contentJson: string,
+  ): Promise<DocumentRecord | null>
+  rename(
+    ownerId: string,
+    publicId: string,
+    title: string,
+  ): Promise<DocumentRecord | null>
+  softDelete(ownerId: string, publicId: string): Promise<boolean>
+  duplicate(
+    ownerId: string,
+    publicId: string,
+    newPublicId: string,
+  ): Promise<DocumentRecord | null>
+  addResource(input: NewResource): Promise<ResourceRecord>
+  findOwnedResource(
+    ownerId: string,
+    publicId: string,
+  ): Promise<ResourceRecord | null>
+  listResourcesByDocument(
+    ownerId: string,
+    documentId: number,
+  ): Promise<ResourceRecord[]>
+  deleteOrphanResources(ownerId: string): Promise<number>
+}
