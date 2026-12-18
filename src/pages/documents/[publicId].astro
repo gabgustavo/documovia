@@ -1,0 +1,74 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { getDocumentService } from '../../lib/container'
+import { previewFromDocumentJson } from '../../lib/document/plain-text'
+import { ResourceNotFoundError } from '../../domain/errors'
+import type { DocumentRecord } from '../../domain/document'
+
+if (!Astro.locals.user) {
+  return Astro.redirect('/login')
+}
+
+const publicId = Astro.params.publicId ?? ''
+
+let document: DocumentRecord
+try {
+  document = await getDocumentService().getOwned(Astro.locals.user.id, publicId)
+} catch (error) {
+  if (error instanceof ResourceNotFoundError) {
+    return new Response('Not found', { status: 404 })
+  }
+  throw error
+}
+
+const preview = previewFromDocumentJson(document.contentJson, 400)
+---
+
+<Layout
+  title={`${document.title} — Documovia`}
+  description="Vista previa del documento."
+>
+  <section class="reader" aria-labelledby="document-title">
+    <a class="back" href="/documents">
+      &larr; Volver a documentos
+    </a>
+    <h1 id="document-title">{document.title}</h1>
+    <p class="hint">
+      El editor enriquecido estará disponible en la siguiente fase.
+    </p>
+    <div class="preview">
+      {preview || <span class="empty">Documento vacío.</span>}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .reader {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .back {
+    display: inline-block;
+    margin-block-end: var(--space-6);
+    text-decoration: none;
+  }
+
+  .hint {
+    color: var(--color-text-muted);
+  }
+
+  .preview {
+    margin-block-start: var(--space-6);
+    font-family: var(--font-reading);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .empty {
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+</style>
