@@ -136,6 +136,24 @@
     URL.revokeObjectURL(url)
   }
 
+  async function downloadPdf() {
+    const { data, error } = await actions.documents.exportPdf({ publicId, format: 'A4' })
+    if (error || !data) {
+      status = 'error'
+      return
+    }
+    const bytes = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0))
+    const blob = new Blob([bytes], { type: data.mimeType })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = data.filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
   function statusLabel(): string {
     if (status === 'saving') return 'Guardando…'
     if (status === 'pending') return 'Cambios sin guardar'
@@ -438,6 +456,7 @@
     <p class="status" role="status" aria-live="polite">{statusLabel()}</p>
     <div class="footer-actions">
       <button type="button" class="save" disabled={!editor} onclick={() => downloadHtml()}>Exportar HTML</button>
+      <button type="button" class="save" disabled={!editor} onclick={() => downloadPdf()}>Exportar PDF</button>
       <button type="button" class="save" disabled={!editor || status === 'saving'} onclick={() => save()}>Guardar ahora</button>
     </div>
   </div>

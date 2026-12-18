@@ -5,6 +5,7 @@ import {
   getDocumentRepository,
   getDocumentService,
   getExportHtmlService,
+  getExportPdfService,
   getStorageProvider,
 } from '../lib/container'
 import { parseCanonicalDocument } from '../lib/document/canonical'
@@ -141,6 +142,25 @@ export const server = {
         const userId = requireUserId(context.locals.user)
         try {
           return getExportHtmlService().export(userId, input.publicId)
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    exportPdf: defineAction({
+      input: z.object({
+        publicId,
+        format: z.enum(['A4', 'Letter']).catch('A4'),
+      }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          return getExportPdfService().export(
+            userId,
+            input.publicId,
+            input.format,
+          )
         } catch (error) {
           toActionError(error)
         }

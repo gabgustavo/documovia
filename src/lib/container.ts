@@ -1,6 +1,7 @@
 import process from 'node:process'
 import { DocumentService } from '../application/documents/document-service'
 import { ExportHtmlService } from '../application/export/export-html-service'
+import { ExportPdfService } from '../application/export/export-pdf-service'
 import type { DocumentRepository } from '../application/documents/document-repository'
 import type { StorageProvider } from '../domain/storage'
 import { getDatabase } from '../infrastructure/db/client'
@@ -37,4 +38,11 @@ export function getExportHtmlService(): ExportHtmlService {
     getStorageProvider(),
   )
   return exportHtmlService
+}
+
+let exportPdfService: ExportPdfService | undefined
+
+export function getExportPdfService(): ExportPdfService {
+  exportPdfService ??= new ExportPdfService(getExportHtmlService())
+  return exportPdfService
 }
