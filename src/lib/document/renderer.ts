@@ -79,8 +79,13 @@ function renderChildren(node: CanonicalNode, opts: RenderOptions): string {
 }
 
 function blockStyle(node: CanonicalNode): string {
-  const align = node.attrs?.textAlign
-  return align ? ` style="text-align:${escapeAttr(String(align))}"` : ''
+  const attrs = node.attrs ?? {}
+  const styles: string[] = []
+  const align = attrs.textAlign
+  const lineHeight = attrs.lineHeight
+  if (align) styles.push(`text-align:${escapeAttr(String(align))}`)
+  if (lineHeight) styles.push(`line-height:${escapeAttr(String(lineHeight))}`)
+  return styles.length ? ` style="${styles.join(';')}"` : ''
 }
 
 function renderNode(node: CanonicalNode, opts: RenderOptions): string {

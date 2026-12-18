@@ -126,6 +126,22 @@ describe('document renderer', () => {
     expect(html).toContain('font-family:Arial, sans-serif')
   })
 
+  it('renders line height in text style marks', () => {
+    const html = renderDocument([
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'x',
+            marks: [{ type: 'textStyle', attrs: { lineHeight: '1.15' } }],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('line-height:1.15')
+  })
+
   it('renders combined color and font family in one span', () => {
     const html = renderDocument([
       {

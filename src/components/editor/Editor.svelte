@@ -10,7 +10,11 @@
   import { TableHeader } from '@tiptap/extension-table-header'
   import { TableRow } from '@tiptap/extension-table-row'
   import { TextAlign } from '@tiptap/extension-text-align'
-  import { FontFamily, TextStyle } from '@tiptap/extension-text-style'
+  import {
+    FontFamily,
+    TextStyle,
+  } from '@tiptap/extension-text-style'
+  import { LineHeight } from '../../lib/editor/line-height'
   import StarterKit from '@tiptap/starter-kit'
   import { actions } from 'astro:actions'
   import {
@@ -105,6 +109,18 @@
     },
   ]
 
+  const lineHeights = [
+    { label: '0.3', value: '0.3' },
+    { label: '0.5', value: '0.5' },
+    { label: '0.75', value: '0.75' },
+    { label: '1.0', value: '1' },
+    { label: '1.15', value: '1.15' },
+    { label: '1.3', value: '1.3' },
+    { label: '1.5', value: '1.5' },
+    { label: '1.8', value: '1.8' },
+    { label: '2.0', value: '2' },
+  ]
+
   onMount(() => {
     if (!element) return
     editor = new Editor({
@@ -113,6 +129,7 @@
         StarterKit,
         TextStyle,
         FontFamily,
+        LineHeight,
         Color,
         Highlight.configure({ multicolor: true }),
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
@@ -244,6 +261,13 @@
     if (!editor) return
     if (select.value) editor.chain().focus().setFontFamily(select.value).run()
     else editor.chain().focus().unsetFontFamily().run()
+  }
+
+  function applyLineHeight(event: Event) {
+    const select = event.currentTarget as HTMLSelectElement
+    if (!editor) return
+    if (select.value) editor.chain().focus().setLineHeight(select.value).run()
+    else editor.chain().focus().unsetLineHeight().run()
   }
 
   function openLinkEditor() {
@@ -406,6 +430,12 @@
               <option value={font.value} style={`font-family:${font.value}`}>{font.name}</option>
             {/each}
           </optgroup>
+        {/each}
+      </select>
+      <select class="lh" aria-label="Interlineado" title="Interlineado" disabled={!editor} onchange={applyLineHeight}>
+        <option value="">Pred.</option>
+        {#each lineHeights as item (item.value)}
+          <option value={item.value}>{item.label}</option>
         {/each}
       </select>
       <button type="button" class="tool" aria-label="Negrita" title="Negrita" disabled={!editor} onclick={() => editor?.chain().focus().toggleBold().run()}>
@@ -779,6 +809,22 @@
   }
 
   .font:hover:not(:disabled) {
+    border-color: var(--color-border);
+  }
+
+  .lh {
+    height: 1.75rem;
+    max-width: 3.75rem;
+    padding: 0 0.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .lh:hover:not(:disabled) {
     border-color: var(--color-border);
   }
 
