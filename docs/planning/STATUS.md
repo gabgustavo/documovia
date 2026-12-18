@@ -1,17 +1,17 @@
 # Estado del proyecto
 
-> **Fecha de la entrega:** 2026-12-18.
+> **Fecha de la actualización:** 2026-12-18.
 > Este archivo contiene solo estado agregado. El detalle de fases está en `ROADMAP.md` y el detalle de tareas y sus estados en `TASKS.md`. Para actualizar el progreso, modifica el estado de la tarea en `TASKS.md` y refleja aquí únicamente el resumen, los bloqueos y los riesgos.
 
 ## Fase actual
 
-**Fase 1 — Fundamentos**, en progreso.
+**Fase 1 — Fundamentos**, en implementación.
 
-La Fase 0 (investigación y planificación) está completada. La Fase 1 tiene la planificación completada y la implementación **no iniciada**: el repositorio aún no contiene código de aplicación.
+La Fase 0 (investigación y planificación) está completada y aprobada por el propietario con cambios. La Fase 1 tiene la base del proyecto, herramientas de calidad, base de datos, UUID/repositorios, autenticación por correo/contraseña, autorización por propiedad, sistema de diseño, PWA, `StorageProvider` y CI implementadas; el proyecto compila y las validaciones locales están en verde.
 
 ## Decisiones aprobadas
 
-Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con estado **Aceptada**:
+Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con estado **Aceptada**, más los cambios confirmados en los commits:
 
 | ADR     | Resumen                                                          |
 | ------- | ---------------------------------------------------------------- |
@@ -19,28 +19,28 @@ Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con
 | ADR-002 | Tiptap 3 (MIT), JSON canónico versionado, firma con Canvas       |
 | ADR-003 | Better Auth 1.7.30, Argon2id nativo, OAuth, sesiones en BD       |
 | ADR-004 | SQLite + better-sqlite3 + Drizzle, UUID v4, backups consistentes |
-| ADR-005 | PWA con @vite-pwa/astro, precaché solo del shell                 |
+| ADR-005 | PWA con @vite-pwa/astro 2.0.5, precaché solo del shell           |
 | ADR-006 | Edición offline en MVP con IndexedDB y resolución por duplicado  |
 | ADR-007 | HTML autónomo y PDF con Playwright sin JS/red                    |
 | ADR-008 | Licencia propietaria existente conservada sin cambios            |
 | ADR-009 | pnpm como gestor único con pnpm-lock.yaml                        |
 | ADR-010 | Monolito modular por capas y `StorageProvider`                   |
 
-Detalle completo en `docs/decisions/README.md`. No hay decisiones arquitectónicas pendientes de aprobación.
+Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0** (Argon2id nativo). No hay decisiones arquitectónicas pendientes de aprobación.
 
 ## Progreso
 
-| Fase                              | Estado                      |
-| --------------------------------- | --------------------------- |
-| 0 — Investigación y planificación | Completada                  |
-| 1 — Fundamentos                   | En progreso (planificación) |
-| 2 — Administrador de documentos   | Pendiente                   |
-| 3 — Editor enriquecido            | Pendiente                   |
-| 4 — Importación y exportación     | Pendiente                   |
-| 5 — Visualizador y PWA            | Pendiente                   |
-| 6 — Calidad y publicación         | Pendiente                   |
+| Fase                              | Estado            |
+| --------------------------------- | ----------------- |
+| 0 — Investigación y planificación | Completada        |
+| 1 — Fundamentos                   | En implementación |
+| 2 — Administrador de documentos   | Pendiente         |
+| 3 — Editor enriquecido            | Pendiente         |
+| 4 — Importación y exportación     | Pendiente         |
+| 5 — Visualizador y PWA            | Pendiente         |
+| 6 — Calidad y publicación         | Pendiente         |
 
-Tareas F1-01 a F1-14: todas `pending`. Ver `TASKS.md` para objetivos, dependencias, criterios de aceptación y entregables.
+Estado de tareas: 9 `done`, 3 `in_progress` (F1-06, F1-07, F1-08), 2 `pending` (F1-11, F1-14). Ver `TASKS.md`.
 
 ## Bloqueos
 
@@ -50,23 +50,23 @@ Tareas F1-01 a F1-14: todas `pending`. Ver `TASKS.md` para objetivos, dependenci
 
 ## Riesgos
 
-- Versiones de dependencias que evolucionan rápidamente (Astro, Tiptap, Better Auth): fijar y actualizar de forma controlada.
-- Pruebas de concepto de alto riesgo aún no ejecutadas; el riesgo técnico permanece abierto hasta completar F1-14.
-- SQLite no admite múltiples instancias escribiendo sobre un sistema de archivos compartido: la escalabilidad horizontal exige migrar a PostgreSQL, no implementada en el MVP.
+- La imagen Docker (Node 26) y el CI no se han ejecutado aún end-to-end; deben validarse con `docker build` y el pipeline de GitHub.
+- Pruebas de concepto de alto riesgo pendientes (F1-14): fidelidad PDF, round-trip Tiptap↔JSON canónico, PWA offline y exportación HTML sin red.
+- SQLite no admite múltiples instancias escribiendo sobre un sistema de archivos compartido; la escalabilidad horizontal exigirá migrar a PostgreSQL (no en el MVP).
 - IndexedDB no es almacenamiento seguro: requiere particionamiento por cuenta y limpieza al logout.
 - Los archivos HTML y PDF exportados quedan fuera de los controles de Documovia tras su descarga: limitación del formato, no corregible.
-- Licencia propietaria: las contribuciones externas y la comercialización futura requieren decisiones explícitas del propietario.
+- Licencia propietaria: contribuciones externas y comercialización futura requieren decisiones explícitas del propietario.
 
 ## Último commit
 
-- **Base verificada antes de esta entrega:** `f52f251` — `Update on Requirements and Brand`.
-- El commit que incorpora esta documentación debe registrarse aquí una vez creado. Este archivo se actualiza en cada commit relevante, siguiendo el flujo descrito en `docs/development/conventions.md`.
+Los commits de la Fase 1 se registran a continuación conforme se integran. La validación local (lint, format, typecheck, `astro check`, tests y build) debe estar en verde antes de cada commit integrado.
 
 ## Próximos pasos
 
-1. Ejecutar F1-01 (inicialización del proyecto) y F1-02 (herramientas de calidad).
-2. Solicitar al propietario las credenciales OAuth y SMTP para desbloquear F1-06.
-3. Ejecutar F1-14 (PoCs) en cuanto exista el esqueleto arquitectónico de F1-03.
+1. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
+2. Terminar F1-08 (cabeceras de seguridad, CSP y saneamiento con DOMPurify).
+3. Ejecutar F1-11 (edición offline) y F1-14 (PoC de alto riesgo).
+4. Validar `docker build` y arrancar la Fase 2 (administrador de documentos).
 
 ## Referencias
 

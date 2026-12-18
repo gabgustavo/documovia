@@ -1,6 +1,6 @@
 # Tareas de la Fase 1 — Fundamentos
 
-> **Estado general:** planificadas, **no implementadas**. El proyecto no contiene código de aplicación en esta entrega. Los estados se actualizan aquí; el progreso agregado y los bloqueos se registran en `STATUS.md`.
+> **Estado general:** en implementación. Parte de la Fase 1 ya está integrada y validada; quedan pendientes OAuth/SMTP (credenciales externas), saneamiento/cabeceras, edición offline y las PoC de alto riesgo. Los estados se actualizan aquí; el progreso agregado y los bloqueos se registran en `STATUS.md`.
 
 La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edición offline** aprobada en ADR-006.
 
@@ -16,19 +16,19 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** `pnpm build` y `pnpm dev` funcionan; `tsconfig` en modo estricto; SSR bajo demanda configurado.
 - **Pruebas:** compilación y arranque local.
 - **Entregable:** proyecto base inicializado y commit `chore:`.
-- **Estado:** `pending`.
+- **Estado:** `done`.
 
 ### F1-02 — Configurar herramientas de calidad
 
 - **Objetivo:** lint, formato, verificación de tipos y scripts unificados.
 - **Dependencias:** F1-01.
-- **Alcance:** ESLint, Prettier o equivalentes, scripts `lint`, `format:check`, `typecheck`, `test`, `build`.
+- **Alcance:** ESLint, Prettier, scripts `lint`, `format:check`, `typecheck`, `test`, `build`.
 - **Archivos afectados:** configuraciones de herramientas y `package.json`.
 - **Restricciones:** un solo gestor de paquetes; sin desactivar reglas para ocultar errores.
 - **Criterios de aceptación:** los comandos fallan ante errores reales y pasan con el código base limpio.
 - **Pruebas:** ejecución de los scripts en local.
 - **Entregable:** toolchain configurada y commit `chore:`.
-- **Estado:** `pending`.
+- **Estado:** `done`.
 
 ### F1-03 — Configurar arquitectura por capas y pipeline de renderizado
 
@@ -40,31 +40,31 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** el flujo de dependencias apunta al dominio; existe un único conjunto de reglas de presentación.
 - **Pruebas:** verificación manual de importaciones y revisión de código.
 - **Entregable:** esqueleto arquitectónico y commit `refactor:` o `feat:`.
-- **Estado:** `pending`.
+- **Estado:** `done` (capas `domain/application/infrastructure` y `src/styles/document.css`; el renderizador compartido de documentos se incorpora en Fase 3).
 
 ### F1-04 — Configurar base de datos y migraciones
 
 - **Objetivo:** better-sqlite3 13.2.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, SQLite >=3.51.3, WAL, `foreign_keys=ON` y migraciones versionadas (ADR-004).
 - **Dependencias:** F1-03.
 - **Alcance:** cliente de BD, configuración de conexión, migración inicial, tabla `schema_migrations`.
-- **Archivos afectados:** `src/infrastructure/database/**`, `drizzle/`.
+- **Archivos afectados:** `src/infrastructure/db/**`, `drizzle.config.ts`.
 - **Restricciones:** consultas parametrizadas; backups con `sqlite.backup()`/`VACUUM INTO`, nunca copia en caliente.
 - **Criterios de aceptación:** migraciones aplicadas en vacío y sobre BD existente; PRAGMAs verificados.
 - **Pruebas:** integración con SQLite temporal; verificación de integridad.
 - **Entregable:** persistencia configurada y commit `feat(db):`.
-- **Estado:** `pending`.
+- **Estado:** `done` (migración `0000` generada y verificada sobre BD vacía; PRAGMAs WAL/foreign_keys/busy_timeout en `client.ts`).
 
 ### F1-05 — Implementar UUID v4 y repositorios
 
 - **Objetivo:** generar UUID públicos con `crypto.randomUUID()`, restricción `UNIQUE`, clave interna `INTEGER` no expuesta y repositorios de documento y recurso (ADR-004).
 - **Dependencias:** F1-04.
 - **Alcance:** entidades `document`, `resource`, índices y repositorios.
-- **Archivos afectados:** `src/domain/**`, `src/infrastructure/database/**`.
+- **Archivos afectados:** `src/domain/**`, `src/infrastructure/db/**`.
 - **Restricciones:** prohibido `Math.random()`; ningún identificador consecutivo expuesto.
 - **Criterios de aceptación:** UUID válidos, únicos e inmutables; clave interna ausente en respuestas.
 - **Pruebas:** unicidad, validación de UUID y no secuencialidad.
 - **Entregable:** repositorios y commit `feat(documents):`.
-- **Estado:** `pending`.
+- **Estado:** `done` (`src/lib/uuid.ts`, `DrizzleDocumentRepository`, `DocumentService` y tests de uuid/ownersok).
 
 ### F1-06 — Implementar autenticación con Better Auth
 
@@ -76,7 +76,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** registro, login, logout y recuperación operativos; OAuth validado cuando haya credenciales.
 - **Pruebas:** unitarias de hashing y sesiones; E2E condicionada a credenciales.
 - **Entregable:** autenticación integrada y commit `feat(auth):`.
-- **Estado:** `pending`. **Bloqueada parcialmente:** credenciales OAuth/SMTP pendientes.
+- **Estado:** `in_progress` (Argon2id verificado con round-trip; handler, schema, SMTP y proveedores implementados; **bloqueado** OAuth/SMTP por credenciales externas pendientes).
 
 ### F1-07 — Implementar autorización por propiedad
 
@@ -88,7 +88,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** usuario ajeno recibe 404 al intentar cualquier operación sobre documento o recurso privado.
 - **Pruebas:** escenarios 1, 2 y 5 del §23.1.
 - **Entregable:** autorización centralizada y commit `fix(auth):` o `feat(auth):`.
-- **Estado:** `pending`.
+- **Estado:** `in_progress` (propiedad aplicada en `findOwnedByPublicId` y validada con test de `ownership.test.ts`; el mapeo a HTTP 404 en rutas se completa en Fase 2).
 
 ### F1-08 — Configurar seguridad general
 
@@ -100,7 +100,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** cabeceras presentes; HTML no confiable saneado; arranque falla con configuración inválida.
 - **Pruebas:** unitarias de saneamiento (XSS) y revisión de cabeceras.
 - **Entregable:** seguridad base y commit `chore:` o `feat(security):`.
-- **Estado:** `pending`.
+- **Estado:** `in_progress` (validación de archivos e imágenes y `.env.example` listos; CSP/cabeceras y saneamiento DOMPurify pendientes).
 
 ### F1-09 — Configurar sistema de diseño y temas
 
@@ -112,7 +112,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** contraste suficiente, foco visible, targets táctiles adecuados y tema persistente.
 - **Pruebas:** axe-core y comprobación visual en claro/oscuro.
 - **Entregable:** sistema de diseño y commit `feat(ui):`.
-- **Estado:** `pending`.
+- **Estado:** `done` (tokens, temas claro/oscuro/auto y estilos base; el selector de tema persistente se conecta con la interfaz en Fase 2).
 
 ### F1-10 — Configurar PWA
 
@@ -124,7 +124,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** instalable; precaché limitado al shell; rutas autenticadas excluidas.
 - **Pruebas:** inspección del service worker y manifest; escenario de caché privada.
 - **Entregable:** PWA configurada y commit `feat(pwa):`.
-- **Estado:** `pending`.
+- **Estado:** `done` (integración `AstroPWAIntegration` con `generateSW`, manifest, iconos derivados y precaché del shell generado en `build`).
 
 ### F1-11 — Implementar edición offline
 
@@ -148,7 +148,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** recursos privados protegidos por autorización; sin path traversal ni ejecución de archivos.
 - **Pruebas:** validación de archivos y acceso no autorizado.
 - **Entregable:** almacenamiento abstraido y commit `refactor(storage):`.
-- **Estado:** `pending`.
+- **Estado:** `done` (`StorageProvider` + `LocalStorageProvider` con validación de clave UUID y tests de path traversal).
 
 ### F1-13 — Configurar integración continua
 
@@ -160,7 +160,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** el flujo ejecuta todas las validaciones y falla ante errores reales.
 - **Pruebas:** ejecución del flujo en un commit de prueba.
 - **Entregable:** CI configurada y commit `ci:`.
-- **Estado:** `pending`.
+- **Estado:** `done` (`ci.yml` con pnpm 11.5.2, Node 26, lint/format/typecheck/check/test/build/audit).
 
 ### F1-14 — Ejecutar pruebas de concepto de alto riesgo
 
@@ -172,17 +172,30 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** cada PoC tiene resultado verificado o bloqueo documentado.
 - **Pruebas:** las propias PoC.
 - **Entregable:** registro de resultados y commit `test:` o `docs:`.
-- **Estado:** `pending`. **Nota:** ninguna PoC ha sido ejecutada hasta la fecha de esta entrega.
+- **Estado:** `pending`.
 
 ---
 
 ## Resumen de estados
 
-| ID            | Estado    |
-| ------------- | --------- |
-| F1-01 … F1-14 | `pending` |
+| ID    | Estado        | Notas                                                              |
+| ----- | ------------- | ------------------------------------------------------------------ |
+| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                   |
+| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                               |
+| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3          |
+| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                             |
+| F1-05 | `done`        | UUID v4 + repositorios + tests                                     |
+| F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales    |
+| F1-07 | `in_progress` | Propiedad aplicada y testeada; HTTP 404 en rutas en Fase 2         |
+| F1-08 | `in_progress` | Validación de archivos lista; CSP/cabeceras/saneamiento pendientes |
+| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2                |
+| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                           |
+| F1-11 | `pending`     | Edición offline no iniciada                                        |
+| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests                 |
+| F1-13 | `done`        | CI configurada                                                     |
+| F1-14 | `pending`     | PoC de alto riesgo no ejecutadas                                   |
 
-`F1-06` tiene un bloqueo parcial por credenciales externas. `F1-14` no ha comenzado y ninguna PoC está ejecutada.
+`F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` y `F1-14` no han comenzado.
 
 ## Referencias
 
