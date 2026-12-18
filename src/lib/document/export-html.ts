@@ -10,6 +10,7 @@ const EXPORT_CSS = `
 * { box-sizing: border-box; }
 body { margin: 0; background: #f8fafc; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; line-height: 1.7; }
 .document { max-width: 42rem; margin: 0 auto; padding: 3rem 1.5rem; font-size: 1.0625rem; overflow-wrap: break-word; }
+.document .document-title { margin: 0 0 1.5em; line-height: 1.2; font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
 .document h1, .document h2, .document h3, .document h4, .document h5, .document h6 { line-height: 1.25; margin: 1.5em 0 0.5em; }
 .document p, .document ul, .document ol, .document blockquote, .document table, .document pre, .document hr, .document [data-shape] { margin-block: 0.9em; }
 .document img { max-width: 100%; height: auto; }
@@ -32,6 +33,10 @@ body { margin: 0; background: #f8fafc; color: var(--ink); font-family: Georgia, 
 @media print {
   body { background: #fff; }
   .document { max-width: none; padding: 0; }
+  .document .document-title { font-size: 1.8rem; }
+  .document table { table-layout: fixed; }
+  .document th, .document td { overflow-wrap: break-word; }
+  .document pre { white-space: pre-wrap; word-break: break-word; }
   .document h1, .document h2, .document h3, .document h4, .document h5, .document h6 { break-after: avoid-page; page-break-after: avoid; }
   .document table, .document tr, .document [data-shape], .document img, .document blockquote, .document pre { break-inside: avoid-page; page-break-inside: avoid; }
   .document p { orphans: 3; widows: 3; }
@@ -88,7 +93,7 @@ export function buildStandaloneHtml(options: StandaloneHtmlOptions): string {
 </head>
 <body>
 <article class="document">
-${bodyHtml}
+${title ? `<h1 class="document-title">${title}</h1>\n` : ''}${bodyHtml}
 </article>
 <script type="application/json" id="documovia-content">${safeJson}</script>
 </body>

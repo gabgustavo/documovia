@@ -56,6 +56,7 @@ export async function renderPdf(
       })
       return await page.pdf({
         format: options.format ?? 'A4',
+        margin: { top: '20mm', right: '20mm', bottom: '20mm', left: '20mm' },
         printBackground: true,
         tagged: true,
         outline: true,

@@ -94,6 +94,7 @@ Definido en ADR-007 (`src/lib/document/export-html.ts`, `src/application/export/
 - **Sin JavaScript ejecutable**; sin embargo se incrusta un bloque inerte `<script type="application/json" id="documovia-content">` con el JSON canónico para reconstruir el contenido editable al importar.
 - **CSP vía `meta`**: `default-src 'none'; img-src data:; style-src 'unsafe-inline'`.
 - Metadatos que identifican el generador, la versión del formato de intercambio y la versión del esquema documental (en `<meta>`).
+- El título del documento se renderiza como `<h1 class="document-title">` al inicio del contenido visible (el título no forma parte del JSON canónico; al reimportar se deriva del nombre de archivo).
 - Diseño responsivo, tipografía legible, ancho de lectura adecuado, imágenes y tablas adaptables e higiene de impresión (saltos de página, huérfanas/viudas).
 - Sin barras de herramientas, credenciales, tokens, identificadores internos ni configuración del servidor.
 - El archivo se abre directamente en un navegador moderno, sin conexión y sin Documovia.

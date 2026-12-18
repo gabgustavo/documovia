@@ -102,6 +102,7 @@ describe('standalone HTML export', () => {
     expect(html).toContain("default-src 'none'")
     expect(html).toContain('<meta name="documovia-format-version" content="1">')
     expect(html).toContain('<title>Mi informe</title>')
+    expect(html).toContain('<h1 class="document-title">Mi informe</h1>')
     expect(html).toContain('<article class="document">')
     expect(html).toContain('<style>')
     expect(html).toContain('id="documovia-content"')
