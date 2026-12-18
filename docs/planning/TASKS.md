@@ -88,7 +88,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** usuario ajeno recibe 404 al intentar cualquier operación sobre documento o recurso privado.
 - **Pruebas:** escenarios 1, 2 y 5 del §23.1.
 - **Entregable:** autorización centralizada y commit `fix(auth):` o `feat(auth):`.
-- **Estado:** `in_progress` (propiedad aplicada en `findOwnedByPublicId` y validada con test de `ownership.test.ts`; el mapeo a HTTP 404 en rutas se completa en Fase 2).
+- **Estado:** `done` (propiedad en repositorio/servicio, redirección de `/documents` a `/login` sin sesión y mapeo a 404/unauthorized en las acciones de documentos).
 
 ### F1-08 — Configurar seguridad general
 
@@ -186,7 +186,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 | F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                          |
 | F1-05 | `done`        | UUID v4 + repositorios + tests                                  |
 | F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales |
-| F1-07 | `in_progress` | Propiedad aplicada y testeada; HTTP 404 en rutas en Fase 2      |
+| F1-07 | `done`        | Propiedad + redirección de rutas + mapeo a 404                  |
 | F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta         |
 | F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2             |
 | F1-10 | `done`        | PWA con `generateSW` y precaché de shell                        |

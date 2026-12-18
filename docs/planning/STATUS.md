@@ -34,13 +34,13 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 | --------------------------------- | ----------------- |
 | 0 — Investigación y planificación | Completada        |
 | 1 — Fundamentos                   | En implementación |
-| 2 — Administrador de documentos   | Pendiente         |
+| 2 — Administrador de documentos   | En implementación |
 | 3 — Editor enriquecido            | Pendiente         |
 | 4 — Importación y exportación     | Pendiente         |
 | 5 — Visualizador y PWA            | Pendiente         |
 | 6 — Calidad y publicación         | Pendiente         |
 
-Estado de tareas: 10 `done`, 3 `in_progress` (F1-06, F1-07, F1-14), 1 `pending` (F1-11). Ver `TASKS.md`.
+Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11). Ver `TASKS.md`.
 
 ## Bloqueos
 
@@ -59,8 +59,8 @@ Estado de tareas: 10 `done`, 3 `in_progress` (F1-06, F1-07, F1-14), 1 `pending` 
 
 ## Último commit
 
-- `28cb9d6` — `test(editor): prove Tiptap JSON/HTML round-trip with MIT extensions` (HEAD).
-- Rango integrado de Fase 1: `a6119e3` (bd/dominio), `28aeb5c` (autenticación), `ebdc57a` (Docker/CI/backups), `04dbbda`/`9ece28f` (planificación), `35b1198` (seguridad/CSP) y `28cb9d6` (PoC de editor). La validación local (lint, format, typecheck, `astro check`, 18 tests y build) y la prueba de humo de autenticación (registro/login con Argon2id) están en verde.
+- `68e562c` — `feat(documents): add protected document list with CRUD actions` (HEAD).
+- Rango integrado de Fase 1 y primer incremento de Fase 2: `a6119e3` (bd/dominio), `28aeb5c` (autenticación), `ebdc57a` (Docker/CI/backups), `35b1198` (seguridad/CSP), `28cb9d6`/`9348716` (PoC de editor y PDF) y `68e562c` (administrador de documentos). La validación local (lint, format, typecheck, `astro check`, 23 tests y build) y las pruebas de humo (autenticación y ruta protegida `/documents`) están en verde.
 
 ## Próximos pasos
 
