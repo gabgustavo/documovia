@@ -1,8 +1,14 @@
 import { ActionError, defineAction } from 'astro:actions'
 import { z } from 'astro/zod'
 import { ResourceNotFoundError } from '../domain/errors'
-import { getDocumentService } from '../lib/container'
+import {
+  getDocumentRepository,
+  getDocumentService,
+  getStorageProvider,
+} from '../lib/container'
 import { parseCanonicalDocument } from '../lib/document/canonical'
+import { validateImage } from '../lib/files'
+import { newPublicId } from '../lib/uuid'
 
 const publicId = z.string().min(1)
 const title = z.string().trim().min(1).max(200)
@@ -108,6 +114,49 @@ export const server = {
             input.content,
           )
           return { ok: true }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    uploadImage: defineAction({
+      accept: 'form',
+      input: z.object({ publicId: z.string(), file: z.instanceof(File) }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+
+        const bytes = new Uint8Array(await input.file.arrayBuffer())
+        let dimensions
+        try {
+          dimensions = validateImage(bytes, input.file.type)
+        } catch {
+          throw new ActionError({ code: 'BAD_REQUEST', message: 'Invalid image' })
+        }
+
+        try {
+          const document = await getDocumentService().getOwned(userId, input.publicId)
+          const resourcePublicId = newPublicId()
+          await getStorageProvider().put(resourcePublicId, bytes)
+          try {
+            await getDocumentRepository().addResource({
+              publicId: resourcePublicId,
+              ownerId: userId,
+              documentId: document.id,
+              kind: 'image',
+              mimeType: input.file.type,
+              width: dimensions.width,
+              height: dimensions.height,
+              byteSize: bytes.byteLength,
+              storageKey: resourcePublicId,
+            })
+          } catch (error) {
+            // Keep storage free of orphaned blobs when registration fails.
+            await getStorageProvider().delete(resourcePublicId)
+            throw error
+          }
+
+          return { url: `/resources/${resourcePublicId}`, publicId: resourcePublicId }
         } catch (error) {
           toActionError(error)
         }

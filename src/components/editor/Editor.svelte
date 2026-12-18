@@ -31,6 +31,7 @@
   let status: 'saved' | 'pending' | 'saving' | 'error' = $state('saved')
   let editor: Editor | undefined
   let element: HTMLDivElement | undefined
+  let fileInput: HTMLInputElement | undefined
   let saveTimer: ReturnType<typeof setTimeout> | undefined
 
   const toolbar: { id: string; label: string; run: (editor: Editor) => void }[] = [
@@ -100,6 +101,23 @@
     return 'Guardado'
   }
 
+  async function handleImageFile(event: Event) {
+    const input = event.currentTarget as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    const data = new FormData()
+    data.set('publicId', publicId)
+    data.set('file', file)
+    const result = await actions.documents.uploadImage(data)
+    if (result.error || !result.data) {
+      status = 'error'
+      return
+    }
+    editor?.chain().focus().setImage({ src: result.data.url, alt: file.name }).run()
+    scheduleSave()
+  }
+
   onDestroy(() => {
     if (saveTimer) clearTimeout(saveTimer)
     editor?.destroy()
@@ -117,6 +135,19 @@
         onclick={() => editor && item.run(editor)}
       >{item.id}</button>
     {/each}
+    <button
+      type="button"
+      aria-label="Insertar imagen"
+      title="Insertar imagen"
+      onclick={() => fileInput?.click()}
+    >image</button>
+    <input
+      bind:this={fileInput}
+      type="file"
+      accept="image/png,image/jpeg,image/webp,image/gif"
+      hidden
+      onchange={handleImageFile}
+    />
   </div>
 
   <div class="content" bind:this={element} aria-label="Contenido del documento"></div>
