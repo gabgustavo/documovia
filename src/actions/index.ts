@@ -116,6 +116,24 @@ export const server = {
       },
     }),
 
+    removeMany: defineAction({
+      input: z.object({
+        publicIds: z.array(z.string()).min(1).max(100),
+      }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          const count = await getDocumentService().removeMany(
+            userId,
+            input.publicIds,
+          )
+          return { count }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
     uploadResource: defineAction({
       accept: 'form',
       input: z.object({

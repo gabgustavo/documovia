@@ -41,6 +41,7 @@ export interface DocumentRepository {
     titleAuto: boolean,
   ): Promise<DocumentRecord | null>
   softDelete(ownerId: string, publicId: string): Promise<boolean>
+  softDeleteMany(ownerId: string, publicIds: string[]): Promise<number>
   duplicate(
     ownerId: string,
     publicId: string,

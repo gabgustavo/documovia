@@ -9,6 +9,10 @@ const renameDialog = document.querySelector<HTMLDialogElement>('#rename-dialog')
 const renameInput = document.querySelector<HTMLInputElement>('#rename-input')
 const deleteDialog = document.querySelector<HTMLDialogElement>('#delete-dialog')
 const deleteTitle = document.querySelector<HTMLElement>('#delete-title')
+const bulkBar = document.querySelector<HTMLElement>('#bulk-bar')
+const bulkCount = document.querySelector<HTMLElement>('#bulk-count')
+
+const selected = new Set<string>()
 
 function toast(message: string) {
   const el = document.createElement('div')
@@ -44,13 +48,84 @@ function askRename(currentTitle: string): Promise<string | null> {
   })
 }
 
-function askDelete(currentTitle: string): Promise<boolean> {
+function askDelete(label: string): Promise<boolean> {
   return new Promise((resolve) => {
     if (!deleteDialog) return resolve(false)
-    if (deleteTitle) deleteTitle.textContent = currentTitle
+    if (deleteTitle) deleteTitle.textContent = label
     openDialog(deleteDialog, (value) => resolve(value === 'delete'))
   })
 }
+
+function allChecks(): HTMLInputElement[] {
+  return Array.from(document.querySelectorAll<HTMLInputElement>('.doc-check'))
+}
+
+function updateBulkBar() {
+  if (bulkBar) bulkBar.hidden = selected.size === 0
+  if (bulkCount) {
+    bulkCount.textContent =
+      selected.size === 1 ? '1 seleccionado' : `${selected.size} seleccionados`
+  }
+  const checks = allChecks()
+  const all = document.querySelector<HTMLInputElement>('[data-select-all]')
+  if (all) {
+    all.checked = checks.length > 0 && checks.every((c) => c.checked)
+    all.indeterminate = selected.size > 0 && selected.size < checks.length
+  }
+}
+
+for (const check of allChecks()) {
+  check.addEventListener('change', () => {
+    const id = check.dataset.id
+    if (check.checked) selected.add(id ?? '')
+    else selected.delete(id ?? '')
+    updateBulkBar()
+  })
+}
+
+document
+  .querySelector<HTMLInputElement>('[data-select-all]')
+  ?.addEventListener('change', (event) => {
+    const selectAll = event.currentTarget as HTMLInputElement
+    for (const check of allChecks()) {
+      check.checked = selectAll.checked
+      if (selectAll.checked) selected.add(check.dataset.id ?? '')
+      else selected.delete(check.dataset.id ?? '')
+    }
+    updateBulkBar()
+  })
+
+document
+  .querySelector('[data-clear-selection]')
+  ?.addEventListener('click', () => {
+    selected.clear()
+    for (const check of allChecks()) check.checked = false
+    const selectAll =
+      document.querySelector<HTMLInputElement>('[data-select-all]')
+    if (selectAll) selectAll.checked = false
+    updateBulkBar()
+  })
+
+document
+  .querySelector('[data-bulk-delete]')
+  ?.addEventListener('click', async () => {
+    if (selected.size === 0) return
+    const label =
+      selected.size === 1 ? '1 documento' : `${selected.size} documentos`
+    const ok = await askDelete(label)
+    if (!ok) return
+
+    const { data, error } = await actions.documents.removeMany({
+      publicIds: [...selected],
+    })
+    if (error)
+      return toast(error.message ?? 'No se pudieron eliminar los documentos.')
+    const count = data?.count ?? selected.size
+    toast(
+      `Se ${count === 1 ? 'eliminó' : 'eliminaron'} ${count} documento${count === 1 ? '' : 's'}.`,
+    )
+    window.location.reload()
+  })
 
 for (const button of document.querySelectorAll<HTMLButtonElement>(
   'button[data-action]',

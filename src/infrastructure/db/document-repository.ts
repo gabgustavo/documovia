@@ -1,4 +1,14 @@
-import { and, asc, desc, eq, isNull, like, type SQL, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  like,
+  type SQL,
+  sql,
+} from 'drizzle-orm'
 import type {
   DocumentRepository,
   ListDocumentsQuery,
@@ -181,6 +191,24 @@ export class DrizzleDocumentRepository implements DocumentRepository {
       )
       .returning({ id: document.id })
     return rows.length > 0
+  }
+
+  async softDeleteMany(ownerId: string, publicIds: string[]): Promise<number> {
+    const rows = await this.db
+      .update(document)
+      .set({
+        deletedAt: sql`(CURRENT_TIMESTAMP)`,
+        updatedAt: sql`(CURRENT_TIMESTAMP)`,
+      })
+      .where(
+        and(
+          eq(document.ownerId, ownerId),
+          inArray(document.publicId, publicIds),
+          isNull(document.deletedAt),
+        ),
+      )
+      .returning({ id: document.id })
+    return rows.length
   }
 
   async duplicate(

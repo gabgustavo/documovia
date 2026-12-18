@@ -206,6 +206,12 @@ const hasDocs = documents.length > 0
               const preview = previewFromDocumentJson(document.contentJson)
               return (
                 <li class="card">
+                  <input
+                    type="checkbox"
+                    class="doc-check"
+                    data-id={document.publicId}
+                    aria-label={`Seleccionar ${document.title}`}
+                  />
                   <a
                     class="thumb"
                     href={`/documents/${document.publicId}`}
@@ -223,6 +229,30 @@ const hasDocs = documents.length > 0
                       {formatDate(document.updatedAt)}
                     </time>
                     <div class="row-actions">
+                      <button
+                        class="btn btn-ghost btn-icon"
+                        type="button"
+                        data-action="rename"
+                        data-id={document.publicId}
+                        data-title={document.title}
+                        aria-label={`Renombrar ${document.title}`}
+                        title="Renombrar"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                      </button>
                       <button
                         class="btn btn-ghost btn-icon"
                         type="button"
@@ -289,6 +319,13 @@ const hasDocs = documents.length > 0
             <caption class="visually-hidden">Lista de documentos</caption>
             <thead>
               <tr>
+                <th class="check-col" scope="col">
+                  <input
+                    type="checkbox"
+                    data-select-all
+                    aria-label="Seleccionar todos"
+                  />
+                </th>
                 <th scope="col">Nombre</th>
                 <th scope="col">Creado</th>
                 <th scope="col">Modificado</th>
@@ -300,6 +337,14 @@ const hasDocs = documents.length > 0
             <tbody>
               {documents.map((document) => (
                 <tr>
+                  <td class="check-col">
+                    <input
+                      type="checkbox"
+                      class="doc-check"
+                      data-id={document.publicId}
+                      aria-label={`Seleccionar ${document.title}`}
+                    />
+                  </td>
                   <td class="name">
                     <a href={`/documents/${document.publicId}`}>
                       {document.title}
@@ -398,6 +443,20 @@ const hasDocs = documents.length > 0
       </>
     )}
   </main>
+
+  <div class="bulk-bar" id="bulk-bar" hidden>
+    <span class="bulk-count" id="bulk-count">
+      0 seleccionados
+    </span>
+    <div class="bulk-actions">
+      <button class="btn btn-ghost" type="button" data-clear-selection>
+        Cancelar
+      </button>
+      <button class="btn btn-danger-solid" type="button" data-bulk-delete>
+        Eliminar
+      </button>
+    </div>
+  </div>
 
   <dialog id="rename-dialog" class="dialog">
     <form method="dialog">
@@ -645,5 +704,60 @@ const hasDocs = documents.length > 0
     display: flex;
     justify-content: flex-end;
     margin-block-start: var(--space-2);
+  }
+
+  .card {
+    position: relative;
+  }
+
+  .card .doc-check {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 2;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-primary);
+  }
+
+  .check-col {
+    width: 2.5rem;
+  }
+
+  .doc-check,
+  [data-select-all] {
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .bulk-bar {
+    position: fixed;
+    left: 50%;
+    bottom: var(--space-6);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    z-index: 60;
+  }
+
+  .bulk-bar[hidden] {
+    display: none;
+  }
+
+  .bulk-count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .bulk-actions {
+    display: flex;
+    gap: var(--space-2);
   }
 </style>

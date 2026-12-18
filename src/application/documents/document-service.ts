@@ -132,4 +132,9 @@ export class DocumentService {
       throw new ResourceNotFoundError('Document not found')
     }
   }
+
+  async removeMany(ownerId: string, publicIds: string[]): Promise<number> {
+    const ids = [...new Set(publicIds)].map((id) => this.resolveId(id))
+    return this.repository.softDeleteMany(ownerId, ids)
+  }
 }

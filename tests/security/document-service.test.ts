@@ -171,4 +171,29 @@ describe('DocumentService authorization', () => {
       'uno dos tres cuatro cinco seis siete ocho nueve diez',
     )
   })
+
+  it('deletes several documents at once and only those owned', async () => {
+    const a = await service.create('owner', 'Batch A')
+    const b = await service.create('owner', 'Batch B')
+    const keep = await service.create('owner', 'Mantener')
+
+    const removed = await service.removeMany('owner', [a.publicId, b.publicId])
+    expect(removed).toBe(2)
+
+    const remaining = await service.list('owner')
+    expect(remaining.some((d) => d.publicId === keep.publicId)).toBe(true)
+    expect(remaining.some((d) => d.publicId === a.publicId)).toBe(false)
+    expect(remaining.some((d) => d.publicId === b.publicId)).toBe(false)
+  })
+
+  it('never deletes documents owned by another user in a batch', async () => {
+    const mine = await service.create('owner', 'Mío')
+
+    // A foreign user's batch must never delete documents they do not own.
+    const removed = await service.removeMany('intruder', [mine.publicId])
+    expect(removed).toBe(0)
+
+    // The document remains intact for its owner.
+    expect(await service.getOwned('owner', mine.publicId)).not.toBeNull()
+  })
 })
