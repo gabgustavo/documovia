@@ -211,7 +211,7 @@
     emojiOpen = false
   }
 
-  function insertShape(attrs: { variant: ShapeVariant; background: string; size: 'small' | 'medium' | 'large' }) {
+  function insertShape(attrs: { variant: ShapeVariant; background: string; width: string }) {
     editor?.chain().focus().insertShape(attrs).run()
     shapeOpen = false
     scheduleSave()
@@ -726,27 +726,19 @@
   }
 
   .content :global([data-shape]) {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
     padding: 1.5rem;
-    margin-block: 1rem;
+    margin: 1rem auto;
     text-align: center;
-    min-width: 40%;
-  }
-
-  .content :global([data-shape][data-size='small']) {
-    max-width: 45%;
-  }
-
-  .content :global([data-shape][data-size='medium']) {
-    max-width: 70%;
-  }
-
-  .content :global([data-shape][data-size='large']) {
+    min-width: 180px;
     max-width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
   }
 
   .content :global([data-shape][data-variant='rounded']) {
@@ -763,11 +755,39 @@
 
   .content :global([data-shape][data-variant='circle']) {
     border-radius: 50%;
-    aspect-ratio: 1;
   }
 
-  .content :global([data-shape] > p:first-child) {
+  .content :global(.shape-content p) {
     margin: 0;
+  }
+
+  .content :global([data-resize-handle]) {
+    position: absolute;
+    z-index: 20;
+    background: var(--color-primary);
+    opacity: 0.45;
+  }
+
+  .content :global([data-resize-handle]:hover),
+  .content :global([data-resize-state]) {
+    opacity: 1;
+  }
+
+  .content :global([data-resize-handle='right']) {
+    width: 6px;
+    cursor: ew-resize;
+  }
+
+  .content :global([data-resize-handle='bottom']) {
+    height: 6px;
+    cursor: ns-resize;
+  }
+
+  .content :global([data-resize-handle='bottom-right']) {
+    width: 14px;
+    height: 14px;
+    border-radius: 0 0 4px 0;
+    cursor: nwse-resize;
   }
 
   .footer {
