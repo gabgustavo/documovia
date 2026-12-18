@@ -1,0 +1,134 @@
+import type { CanonicalMark, CanonicalNode } from './canonical'
+
+export interface RenderOptions {
+  /** Resolves an image/signature `src` (e.g. a resource URL) to a final URL. */
+  resolveImage?: (src: string) => string
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function escapeAttr(value: string): string {
+  return escapeHtml(value).replace(/'/g, '&#39;')
+}
+
+function textOf(node: CanonicalNode): string {
+  if (typeof node.text === 'string') return node.text
+  return (node.content ?? []).map(textOf).join('')
+}
+
+function renderMarks(text: string, marks: CanonicalMark[]): string {
+  let out = escapeHtml(text)
+  for (const mark of marks) {
+    switch (mark.type) {
+      case 'bold':
+        out = `<strong>${out}</strong>`
+        break
+      case 'italic':
+        out = `<em>${out}</em>`
+        break
+      case 'underline':
+        out = `<u>${out}</u>`
+        break
+      case 'strike':
+        out = `<s>${out}</s>`
+        break
+      case 'code':
+        out = `<code>${out}</code>`
+        break
+      case 'link': {
+        const href = escapeAttr(String(mark.attrs?.href ?? ''))
+        out = `<a href="${href}">${out}</a>`
+        break
+      }
+      case 'textStyle': {
+        const color = mark.attrs?.color
+        out = color
+          ? `<span style="color:${escapeAttr(String(color))}">${out}</span>`
+          : out
+        break
+      }
+      case 'highlight': {
+        const color = mark.attrs?.color
+        out = color
+          ? `<mark style="background-color:${escapeAttr(String(color))}">${out}</mark>`
+          : `<mark>${out}</mark>`
+        break
+      }
+    }
+  }
+  return out
+}
+
+function renderChildren(node: CanonicalNode, opts: RenderOptions): string {
+  return (node.content ?? []).map((child) => renderNode(child, opts)).join('')
+}
+
+function blockStyle(node: CanonicalNode): string {
+  const align = node.attrs?.textAlign
+  return align ? ` style="text-align:${escapeAttr(String(align))}"` : ''
+}
+
+function renderNode(node: CanonicalNode, opts: RenderOptions): string {
+  switch (node.type) {
+    case 'text':
+      return renderMarks(node.text ?? '', node.marks ?? [])
+    case 'hardBreak':
+      return '<br>'
+    case 'paragraph':
+      return `<p${blockStyle(node)}>${renderChildren(node, opts)}</p>`
+    case 'heading': {
+      const level = Math.min(6, Math.max(1, Number(node.attrs?.level) || 1))
+      return `<h${level}${blockStyle(node)}>${renderChildren(node, opts)}</h${level}>`
+    }
+    case 'bulletList':
+      return `<ul>${renderChildren(node, opts)}</ul>`
+    case 'orderedList':
+      return `<ol>${renderChildren(node, opts)}</ol>`
+    case 'listItem':
+      return `<li>${renderChildren(node, opts)}</li>`
+    case 'blockquote':
+      return `<blockquote>${renderChildren(node, opts)}</blockquote>`
+    case 'codeBlock':
+      return `<pre><code>${escapeHtml(textOf(node))}</code></pre>`
+    case 'horizontalRule':
+      return '<hr>'
+    case 'table':
+      return `<table>${renderChildren(node, opts)}</table>`
+    case 'tableRow':
+      return `<tr>${renderChildren(node, opts)}</tr>`
+    case 'tableHeader':
+      return `<th>${renderChildren(node, opts)}</th>`
+    case 'tableCell':
+      return `<td>${renderChildren(node, opts)}</td>`
+    case 'image':
+    case 'signature': {
+      const src = String(node.attrs?.src ?? '')
+      const resolved = opts.resolveImage ? opts.resolveImage(src) : src
+      const alt = escapeAttr(String(node.attrs?.alt ?? ''))
+      return `<img src="${escapeAttr(resolved)}" alt="${alt}">`
+    }
+    case 'shape': {
+      const variant = escapeAttr(String(node.attrs?.variant ?? 'rounded'))
+      const size = escapeAttr(String(node.attrs?.size ?? 'medium'))
+      const align = escapeAttr(String(node.attrs?.align ?? 'center'))
+      const background = escapeAttr(String(node.attrs?.background ?? '#EFF6FF'))
+      return `<div data-shape data-variant="${variant}" data-size="${size}" data-align="${align}" style="background-color:${background}">${renderChildren(node, opts)}</div>`
+    }
+    default:
+      return renderChildren(node, opts)
+  }
+}
+
+/** Renders canonical document content to semantic HTML (a body fragment). */
+export function renderDocument(
+  content: CanonicalNode[],
+  opts: RenderOptions = {},
+): string {
+  return content.map((node) => renderNode(node, opts)).join('')
+}

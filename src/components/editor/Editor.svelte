@@ -119,6 +119,23 @@
     if (error) status = 'error'
   }
 
+  async function downloadHtml() {
+    const { data, error } = await actions.documents.exportHtml({ publicId })
+    if (error || !data) {
+      status = 'error'
+      return
+    }
+    const blob = new Blob([data.html], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = data.filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
   function statusLabel(): string {
     if (status === 'saving') return 'Guardando…'
     if (status === 'pending') return 'Cambios sin guardar'
@@ -419,7 +436,10 @@
 
   <div class="footer">
     <p class="status" role="status" aria-live="polite">{statusLabel()}</p>
-    <button type="button" class="save" disabled={!editor || status === 'saving'} onclick={() => save()}>Guardar ahora</button>
+    <div class="footer-actions">
+      <button type="button" class="save" disabled={!editor} onclick={() => downloadHtml()}>Exportar HTML</button>
+      <button type="button" class="save" disabled={!editor || status === 'saving'} onclick={() => save()}>Guardar ahora</button>
+    </div>
   </div>
 </div>
 
@@ -783,6 +803,11 @@
     color: var(--color-text-muted);
   }
 
+  .footer-actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
   .save {
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border);
@@ -791,6 +816,10 @@
     color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 600;
+  }
+
+  .save:hover:not(:disabled) {
+    background: var(--color-surface-muted);
   }
 
   .save:disabled {

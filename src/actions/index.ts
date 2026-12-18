@@ -4,6 +4,7 @@ import { ResourceNotFoundError } from '../domain/errors'
 import {
   getDocumentRepository,
   getDocumentService,
+  getExportHtmlService,
   getStorageProvider,
 } from '../lib/container'
 import { parseCanonicalDocument } from '../lib/document/canonical'
@@ -128,6 +129,18 @@ export const server = {
             input.publicIds,
           )
           return { count }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    exportHtml: defineAction({
+      input: z.object({ publicId }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          return getExportHtmlService().export(userId, input.publicId)
         } catch (error) {
           toActionError(error)
         }

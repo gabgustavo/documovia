@@ -1,5 +1,6 @@
 import process from 'node:process'
 import { DocumentService } from '../application/documents/document-service'
+import { ExportHtmlService } from '../application/export/export-html-service'
 import type { DocumentRepository } from '../application/documents/document-repository'
 import type { StorageProvider } from '../domain/storage'
 import { getDatabase } from '../infrastructure/db/client'
@@ -26,4 +27,14 @@ export function getStorageProvider(): StorageProvider {
     process.env.UPLOAD_DIR ?? './data/uploads',
   )
   return storageProvider
+}
+
+let exportHtmlService: ExportHtmlService | undefined
+
+export function getExportHtmlService(): ExportHtmlService {
+  exportHtmlService ??= new ExportHtmlService(
+    getDocumentRepository(),
+    getStorageProvider(),
+  )
+  return exportHtmlService
 }

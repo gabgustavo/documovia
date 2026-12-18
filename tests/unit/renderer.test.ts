@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest'
+import { renderDocument } from '../../src/lib/document/renderer'
+import { buildStandaloneHtml } from '../../src/lib/document/export-html'
+import type { CanonicalNode } from '../../src/lib/document/canonical'
+
+const sample: CanonicalNode[] = [
+  {
+    type: 'heading',
+    attrs: { level: 1 },
+    content: [{ type: 'text', text: 'Informe' }],
+  },
+  {
+    type: 'paragraph',
+    content: [
+      { type: 'text', text: 'Hola ' },
+      { type: 'text', text: 'mundo', marks: [{ type: 'bold' }] },
+      { type: 'text', text: ' con <em> etiquetas' },
+    ],
+  },
+  {
+    type: 'bulletList',
+    content: [
+      {
+        type: 'listItem',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'Uno' }] },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'table',
+    content: [
+      {
+        type: 'tableRow',
+        content: [
+          {
+            type: 'tableHeader',
+            content: [
+              { type: 'paragraph', content: [{ type: 'text', text: 'A' }] },
+            ],
+          },
+          {
+            type: 'tableCell',
+            content: [
+              { type: 'paragraph', content: [{ type: 'text', text: '1' }] },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'image',
+    attrs: {
+      src: '/resources/550e8400-e29b-41d4-a716-446655440000',
+      alt: 'Logo',
+    },
+  },
+  {
+    type: 'shape',
+    attrs: { variant: 'circle', background: '#EFF6FF', size: 'small' },
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: 'Etiqueta' }] },
+    ],
+  },
+]
+
+describe('document renderer', () => {
+  it('renders semantic HTML and escapes text', () => {
+    const html = renderDocument(sample, {
+      resolveImage: () => 'data:image/png;base64,AAAA',
+    })
+
+    expect(html).toContain('<h1')
+    expect(html).toContain('<strong>mundo</strong>')
+    // text content is escaped to prevent HTML injection
+    expect(html).toContain('&lt;em&gt;')
+    expect(html).toContain('<ul>')
+    expect(html).toContain('<table>')
+    expect(html).toContain('<th>')
+    expect(html).toContain('<img src="data:image/png;base64,AAAA" alt="Logo">')
+    expect(html).toContain('data-shape')
+    expect(html).toContain('data-variant="circle"')
+  })
+
+  it('keeps the original src when no resolver is provided', () => {
+    const html = renderDocument([sample[4]!])
+    expect(html).toContain(
+      'src="/resources/550e8400-e29b-41d4-a716-446655440000"',
+    )
+  })
+})
+
+describe('standalone HTML export', () => {
+  it('embeds styles, metadata and inert content JSON', () => {
+    const html = buildStandaloneHtml({ title: 'Mi informe', content: sample })
+
+    expect(html.startsWith('<!doctype html>')).toBe(true)
+    expect(html).toContain('<meta name="generator" content="Documovia">')
+    expect(html).toContain('<meta name="documovia-format-version" content="1">')
+    expect(html).toContain('<title>Mi informe</title>')
+    expect(html).toContain('<article class="document">')
+    expect(html).toContain('<style>')
+    expect(html).toContain('id="documovia-content"')
+    expect(html).toContain('"kind":"documovia-document"')
+  })
+})
