@@ -1,18 +1,18 @@
 # Hoja de ruta
 
-> Este registro describe el **plan aprobado**. Las fases marcadas como completadas corresponden a planificación y decisiones; **ninguna funcionalidad del producto está implementada** a la fecha de esta entrega (2026-12-18).
+> Este registro describe el **plan aprobado** y su estado de implementación a 2026-12-18. Las Fases 0 a 4 están implementadas; quedan pendientes el visualizador/PWA y la publicación.
 
 ## Estado general
 
-| Fase | Nombre                        | Estado                                                                 |
-| ---- | ----------------------------- | ---------------------------------------------------------------------- |
-| 0    | Investigación y planificación | **Completada**                                                         |
-| 1    | Fundamentos                   | **En progreso** (planificación completada; implementación no iniciada) |
-| 2    | Administrador de documentos   | Pendiente                                                              |
-| 3    | Editor enriquecido            | Pendiente                                                              |
-| 4    | Importación y exportación     | Pendiente                                                              |
-| 5    | Visualizador y PWA            | Pendiente                                                              |
-| 6    | Calidad y publicación         | Pendiente                                                              |
+| Fase | Nombre                        | Estado     |
+| ---- | ----------------------------- | ---------- |
+| 0    | Investigación y planificación | Completada |
+| 1    | Fundamentos                   | Completada |
+| 2    | Administrador de documentos   | Completada |
+| 3    | Editor enriquecido            | Completada |
+| 4    | Importación y exportación     | Completada |
+| 5    | Visualizador y PWA            | Pendiente  |
+| 6    | Calidad y publicación         | Pendiente  |
 
 Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operativo, bloqueos y riesgos están en `docs/planning/STATUS.md`.
 
@@ -40,7 +40,7 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 
 ---
 
-## Fase 1 — Fundamentos — En progreso
+## Fase 1 — Fundamentos — Completada
 
 **Objetivo:** inicializar el proyecto, configurar herramientas, arquitectura, persistencia, autenticación, autorización, seguridad, sistema de diseño, PWA, borradores offline e integración continua.
 
@@ -63,11 +63,11 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - CI sin despliegue automático.
 - PoCs de alto riesgo ejecutadas o documentadas como bloqueadas.
 
-**Estado:** planificación completada; implementación no iniciada. Las credenciales OAuth/SMTP están pendientes y bloquean la validación completa de autenticación.
+**Estado:** completada. Quedan diferidos dos elementos: la validación OAuth/SMTP extremo a extremo (credenciales externas pendientes) y la edición offline F1-11 (aplazada por complejidad; no bloquea el MVP).
 
 ---
 
-## Fase 2 — Administrador de documentos — Pendiente
+## Fase 2 — Administrador de documentos — Completada
 
 **Objetivo:** CRUD de documentos, vistas de tabla y cuadrícula, miniaturas, búsqueda, ordenamiento y preferencias persistentes.
 
@@ -83,9 +83,11 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - Buscar y ordenar; preferencias conservadas entre sesiones.
 - Usuario ajeno no puede listar ni operar documentos privados.
 
+**Estado:** completada. Crear, listar, renombrar, duplicar y eliminar (con confirmación y eliminación masiva), vistas de tabla y cuadrícula, búsqueda y ordenamiento implementados y verificados.
+
 ---
 
-## Fase 3 — Editor enriquecido — Pendiente
+## Fase 3 — Editor enriquecido — Completada
 
 **Objetivo:** integrar Tiptap y cubrir los formatos obligatorios, tablas, imágenes, firmas manuscritas y guardado.
 
@@ -102,9 +104,11 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - Guardado manual y automático con indicador de estado; sin pérdida de información.
 - Barra de herramientas accesible y adaptable a móvil.
 
+**Estado:** completada. Tiptap integrado con formatos, encabezados H1–H6, tablas (selector, filas/columnas), imágenes, firmas manuscritas, emojis, formas con texto, gestión de título, barra de herramientas sticky y guardado manual/automático.
+
 ---
 
-## Fase 4 — Importación y exportación — Pendiente
+## Fase 4 — Importación y exportación — Completada
 
 **Objetivo:** definir el formato versionado, exportar HTML autónomo, importar con saneamiento y generar PDF.
 
@@ -120,6 +124,8 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - Documento importado con nuevo UUID, nuevo propietario y fechas; sin sobrescritura.
 - PDF A4/Carta, texto seleccionable, contexto sin JS/red, timeout y concurrencia limitados.
 - Ciclo Creación → Exportación → Importación → Edición → Exportación verificado, incluidas firmas.
+
+**Estado:** completada. Exportación HTML autónoma (CSS embebido, recursos en data URI, CSP vía `meta`, JSON canónico inerte para reimportación), exportación PDF (Playwright sin JS/red, texto seleccionable, concurrencia 2 y timeouts) e importación HTML (sanitización, nuevo UUID/propietario/fechas). Ciclo exportar→importar verificado con tests y prueba de humo de navegador.
 
 ---
 

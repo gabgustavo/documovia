@@ -172,30 +172,30 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** cada PoC tiene resultado verificado o bloqueo documentado.
 - **Pruebas:** las propias PoC.
 - **Entregable:** registro de resultados y commit `test:` o `docs:`.
-- **Estado:** `in_progress` (Tiptap↔JSON canónico verificado con `tests/poc/tiptap-roundtrip.test.ts`; Better Auth + SSR + SQLite verificado con prueba de humo de registro/login; precaché PWA verificado en build. Pendientes: PDF sin JS/red, exportación HTML sin red y resolución offline).
+- **Estado:** `in_progress` (Tiptap↔JSON canónico verificado con `tests/poc/tiptap-roundtrip.test.ts`; Better Auth + SSR + SQLite verificado con prueba de humo de registro/login; precaché PWA verificado en build; PDF sin JS/red y exportación/importación HTML sin red verificados en Fase 4. Pendiente únicamente la resolución offline).
 
 ---
 
 ## Resumen de estados
 
-| ID    | Estado        | Notas                                                           |
-| ----- | ------------- | --------------------------------------------------------------- |
-| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                |
-| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                            |
-| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3       |
-| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                          |
-| F1-05 | `done`        | UUID v4 + repositorios + tests                                  |
-| F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales |
-| F1-07 | `done`        | Propiedad + redirección de rutas + mapeo a 404                  |
-| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta         |
-| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2             |
-| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                        |
-| F1-11 | `pending`     | Edición offline no iniciada                                     |
-| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests              |
-| F1-13 | `done`        | CI configurada                                                  |
-| F1-14 | `in_progress` | Tiptap/Auth/PWA verificadas; PDF, HTML y offline pendientes     |
+| ID    | Estado        | Notas                                                                   |
+| ----- | ------------- | ----------------------------------------------------------------------- |
+| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                        |
+| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                                    |
+| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3               |
+| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                                  |
+| F1-05 | `done`        | UUID v4 + repositorios + tests                                          |
+| F1-06 | `in_progress` | Correo/contraseña listo; OAuth/SMTP bloqueados por credenciales         |
+| F1-07 | `done`        | Propiedad + redirección de rutas + mapeo a 404                          |
+| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta                 |
+| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2                     |
+| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                                |
+| F1-11 | `pending`     | Edición offline no iniciada                                             |
+| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests                      |
+| F1-13 | `done`        | CI configurada                                                          |
+| F1-14 | `in_progress` | Tiptap/Auth/PWA/PDF/HTML verificadas; solo resolución offline pendiente |
 
-`F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` (edición offline) no ha comenzado; `F1-14` tiene tres PoC verificadas y tres pendientes.
+`F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` (edición offline) no ha comenzado; `F1-14` tiene cinco PoC verificadas y una pendiente (resolución offline).
 
 ## Referencias
 

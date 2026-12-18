@@ -1,17 +1,17 @@
 # Estado del proyecto
 
 > **Fecha de la actualización:** 2026-12-18.
-> Este archivo contiene solo estado agregado. El detalle de fases está en `ROADMAP.md` y el detalle de tareas y sus estados en `TASKS.md`. Para actualizar el progreso, modifica el estado de la tarea en `TASKS.md` y refleja aquí únicamente el resumen, los bloqueos y los riesgos.
+> Este archivo contiene solo estado agregado. El detalle de fases está en `ROADMAP.md` y el detalle de tareas de la Fase 1 en `TASKS.md`. Para actualizar el progreso, modifica `TASKS.md`/`ROADMAP.md` y refleja aquí únicamente el resumen, los bloqueos y los riesgos.
 
 ## Fase actual
 
-**Fase 1 — Fundamentos**, en implementación.
+**Fase 5 — Visualizador y PWA**, pendiente de inicio.
 
-La Fase 0 (investigación y planificación) está completada y aprobada por el propietario con cambios. La Fase 1 tiene la base del proyecto, herramientas de calidad, base de datos, UUID/repositorios, autenticación por correo/contraseña, autorización por propiedad, sistema de diseño, PWA, `StorageProvider` y CI implementadas; el proyecto compila y las validaciones locales están en verde.
+Las Fases 0 a 4 están completadas. La aplicación ya permite autenticarse, administrar documentos privados (tabla/cuadrícula, búsqueda, ordenamiento, eliminación masiva), editar con Tiptap (formatos, tablas, imágenes, firmas manuscritas, formas, título, guardado manual/automático) y exportar HTML autónomo, exportar PDF e importar HTML con saneamiento.
 
 ## Decisiones aprobadas
 
-Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con estado **Aceptada**, más los cambios confirmados en los commits:
+Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con estado **Aceptada**:
 
 | ADR     | Resumen                                                          |
 | ------- | ---------------------------------------------------------------- |
@@ -30,17 +30,17 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 
 ## Progreso
 
-| Fase                              | Estado            |
-| --------------------------------- | ----------------- |
-| 0 — Investigación y planificación | Completada        |
-| 1 — Fundamentos                   | En implementación |
-| 2 — Administrador de documentos   | Completada        |
-| 3 — Editor enriquecido            | En implementación |
-| 4 — Importación y exportación     | Pendiente         |
-| 5 — Visualizador y PWA            | Pendiente         |
-| 6 — Calidad y publicación         | Pendiente         |
+| Fase                              | Estado     |
+| --------------------------------- | ---------- |
+| 0 — Investigación y planificación | Completada |
+| 1 — Fundamentos                   | Completada |
+| 2 — Administrador de documentos   | Completada |
+| 3 — Editor enriquecido            | Completada |
+| 4 — Importación y exportación     | Completada |
+| 5 — Visualizador y PWA            | Pendiente  |
+| 6 — Calidad y publicación         | Pendiente  |
 
-Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11). Ver `TASKS.md`.
+Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP extremo a extremo (falta de credenciales externas) y edición offline (F1-11, aplazada por complejidad; no bloquea el MVP en línea). Ver `TASKS.md`.
 
 ## Bloqueos
 
@@ -51,27 +51,28 @@ Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11)
 ## Riesgos
 
 - La imagen Docker (Node 26) y el CI no se han ejecutado aún end-to-end; deben validarse con `docker build` y el pipeline de GitHub.
-- Pruebas de concepto de alto riesgo pendientes (F1-14): fidelidad PDF, round-trip Tiptap↔JSON canónico, PWA offline y exportación HTML sin red.
+- La edición offline (F1-11) sigue pendiente; IndexedDB no es almacenamiento seguro y exigirá particionamiento por cuenta y limpieza al logout cuando se implemente.
+- El PDF se genera con Playwright/Chromium: consume memoria; se ha acotado con un límite de concurrencia (2) y timeouts, pero deben dimensionarse los costos operativos para el despliegue.
 - SQLite no admite múltiples instancias escribiendo sobre un sistema de archivos compartido; la escalabilidad horizontal exigirá migrar a PostgreSQL (no en el MVP).
-- IndexedDB no es almacenamiento seguro: requiere particionamiento por cuenta y limpieza al logout.
 - Los archivos HTML y PDF exportados quedan fuera de los controles de Documovia tras su descarga: limitación del formato, no corregible.
 - Licencia propietaria: contribuciones externas y comercialización futura requieren decisiones explícitas del propietario.
 
 ## Último commit
 
-- `81365d7` — `security: use Astro CSP with per-page hashes and inline styles` (HEAD).
-- Fase 3 completada: editor Tiptap con formatos, firmas manuscritas, imágenes, guardado manual/automático; **gestión de título** (editable en editor, auto-generado desde el contenido, modal de renombrar/eliminar), **barra de herramientas sticky** y **edición completa de tablas** (insertar con selector, filas/columnas, combinar/dividir, encabezado, ancho de columnas, eliminar). CSP migrada al soporte nativo de Astro. 31 tests y validaciones locales en verde.
+- `bd8a601` — `feat(export): harden standalone HTML and PDF rendering` (HEAD).
+- Fase 4 completada: **exportación HTML autónoma** (CSS embebido, imágenes/firmas en data URI, CSP vía `meta`, JSON canónico inerte para reimportación), **exportación PDF** (Playwright sin JS/red, A4/Carta, texto seleccionable, concurrencia y timeout acotados) e **importación HTML** (sanitización DOMPurify+jsdom, nuevo UUID/propietario/fechas, ciclo exportar→importar verificado). 42 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
-1. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
-2. Terminar F1-08 (cabeceras de seguridad, CSP y saneamiento con DOMPurify).
-3. Ejecutar F1-11 (edición offline) y F1-14 (PoC de alto riesgo).
-4. Validar `docker build` y arrancar la Fase 2 (administrador de documentos).
+1. Fase 5: visualizador de lectura sin distracciones (`/documents/:id/preview`) con flecha de regreso accesible como única navegación.
+2. Fase 5: confirmar el alcance offline aprobado (edición offline / sincronización) o aplazarlo con justificación.
+3. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
+4. Fase 6: auditoría de seguridad/calidad, validación de `docker build` y CI, backups y preparación del repositorio público.
 
 ## Referencias
 
 - [Hoja de ruta](ROADMAP.md)
-- [Tareas](TASKS.md)
+- [Tareas de la Fase 1](TASKS.md)
 - [Decisiones aprobadas](../decisions/README.md)
+- [Formato documental](../specifications/document-format.md)
 - [Estrategia de pruebas](../testing/strategy.md)
