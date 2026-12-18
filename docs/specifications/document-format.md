@@ -21,7 +21,11 @@ Estructura prevista (los nombres de campos son inglés, como corresponde al cód
     {
       "type": "paragraph",
       "content": [
-        { "type": "text", "text": "Texto de ejemplo", "marks": [{ "type": "bold" }] }
+        {
+          "type": "text",
+          "text": "Texto de ejemplo",
+          "marks": [{ "type": "bold" }]
+        }
       ]
     },
     {

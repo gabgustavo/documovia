@@ -24,7 +24,7 @@ Adoptar la exportación autónoma con las siguientes características:
 
 - Un **único archivo `.html`** con CSS embebido, recursos en **data URIs**, **sin scripts** y CSP mediante `meta`.
 - Metadatos del formato **falsificables**, por lo que deben **validarse al importar** y no considerarse prueba de autenticidad.
-- PDF generado con **Playwright (Apache-2.0)** en un contexto **sin JavaScript ni acceso a red**, formatos **A4 y Carta**, salida etiquetada (*tagged*) con esquema (*outline*), con **timeout y concurrencia limitados**.
+- PDF generado con **Playwright (Apache-2.0)** en un contexto **sin JavaScript ni acceso a red**, formatos **A4 y Carta**, salida etiquetada (_tagged_) con esquema (_outline_), con **timeout y concurrencia limitados**.
 - El archivo compartido debe verse correctamente **sin Documovia**.
 
 ## Justificación

@@ -13,32 +13,32 @@ La Fase 0 (investigación y planificación) está completada. La Fase 1 tiene la
 
 Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con estado **Aceptada**:
 
-| ADR | Resumen |
-| --- | --- |
-| ADR-001 | Astro 7.5.x, SSR bajo demanda, TypeScript estricto, Vite ^8.4.2 |
-| ADR-002 | Tiptap 3 (MIT), JSON canónico versionado, firma con Canvas |
-| ADR-003 | Better Auth 1.7.30, Argon2id nativo, OAuth, sesiones en BD |
+| ADR     | Resumen                                                          |
+| ------- | ---------------------------------------------------------------- |
+| ADR-001 | Astro 7.5.x, SSR bajo demanda, TypeScript estricto, Vite ^8.4.2  |
+| ADR-002 | Tiptap 3 (MIT), JSON canónico versionado, firma con Canvas       |
+| ADR-003 | Better Auth 1.7.30, Argon2id nativo, OAuth, sesiones en BD       |
 | ADR-004 | SQLite + better-sqlite3 + Drizzle, UUID v4, backups consistentes |
-| ADR-005 | PWA con @vite-pwa/astro, precaché solo del shell |
-| ADR-006 | Edición offline en MVP con IndexedDB y resolución por duplicado |
-| ADR-007 | HTML autónomo y PDF con Playwright sin JS/red |
-| ADR-008 | Licencia propietaria existente conservada sin cambios |
-| ADR-009 | pnpm como gestor único con pnpm-lock.yaml |
-| ADR-010 | Monolito modular por capas y `StorageProvider` |
+| ADR-005 | PWA con @vite-pwa/astro, precaché solo del shell                 |
+| ADR-006 | Edición offline en MVP con IndexedDB y resolución por duplicado  |
+| ADR-007 | HTML autónomo y PDF con Playwright sin JS/red                    |
+| ADR-008 | Licencia propietaria existente conservada sin cambios            |
+| ADR-009 | pnpm como gestor único con pnpm-lock.yaml                        |
+| ADR-010 | Monolito modular por capas y `StorageProvider`                   |
 
 Detalle completo en `docs/decisions/README.md`. No hay decisiones arquitectónicas pendientes de aprobación.
 
 ## Progreso
 
-| Fase | Estado |
-| --- | --- |
-| 0 — Investigación y planificación | Completada |
-| 1 — Fundamentos | En progreso (planificación) |
-| 2 — Administrador de documentos | Pendiente |
-| 3 — Editor enriquecido | Pendiente |
-| 4 — Importación y exportación | Pendiente |
-| 5 — Visualizador y PWA | Pendiente |
-| 6 — Calidad y publicación | Pendiente |
+| Fase                              | Estado                      |
+| --------------------------------- | --------------------------- |
+| 0 — Investigación y planificación | Completada                  |
+| 1 — Fundamentos                   | En progreso (planificación) |
+| 2 — Administrador de documentos   | Pendiente                   |
+| 3 — Editor enriquecido            | Pendiente                   |
+| 4 — Importación y exportación     | Pendiente                   |
+| 5 — Visualizador y PWA            | Pendiente                   |
+| 6 — Calidad y publicación         | Pendiente                   |
 
 Tareas F1-01 a F1-14: todas `pending`. Ver `TASKS.md` para objetivos, dependencias, criterios de aceptación y entregables.
 

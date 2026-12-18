@@ -4,15 +4,15 @@
 
 ## Estado general
 
-| Fase | Nombre | Estado |
-| --- | --- | --- |
-| 0 | Investigación y planificación | **Completada** |
-| 1 | Fundamentos | **En progreso** (planificación completada; implementación no iniciada) |
-| 2 | Administrador de documentos | Pendiente |
-| 3 | Editor enriquecido | Pendiente |
-| 4 | Importación y exportación | Pendiente |
-| 5 | Visualizador y PWA | Pendiente |
-| 6 | Calidad y publicación | Pendiente |
+| Fase | Nombre                        | Estado                                                                 |
+| ---- | ----------------------------- | ---------------------------------------------------------------------- |
+| 0    | Investigación y planificación | **Completada**                                                         |
+| 1    | Fundamentos                   | **En progreso** (planificación completada; implementación no iniciada) |
+| 2    | Administrador de documentos   | Pendiente                                                              |
+| 3    | Editor enriquecido            | Pendiente                                                              |
+| 4    | Importación y exportación     | Pendiente                                                              |
+| 5    | Visualizador y PWA            | Pendiente                                                              |
+| 6    | Calidad y publicación         | Pendiente                                                              |
 
 Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operativo, bloqueos y riesgos están en `docs/planning/STATUS.md`.
 

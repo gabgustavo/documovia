@@ -41,18 +41,18 @@ La infraestructura implementa interfaces definidas en el dominio (repositorios, 
 
 ## Componentes principales
 
-| Componente | Responsabilidad | Decisiones |
-| --- | --- | --- |
-| Pipeline de renderizado | Único conjunto de reglas de presentación para editor, visualizador y exportadores | ADR-007, ADR-010 |
-| Representación canónica | JSON versionado con `schemaVersion` y referencias a recursos por UUID | ADR-002 |
-| Repositorios | Acceso a documentos, recursos y migraciones; consultas parametrizadas | ADR-004 |
-| StorageProvider | Abstracción de almacenamiento de imágenes, firmas y miniaturas | ADR-010 |
-| Servicio de autenticación | Sesiones, OAuth, hash Argon2id y cookies seguras | ADR-003 |
-| Servicio de autorización | Verificación de propiedad antes de cualquier operación privada | ADR-003, ADR-004 |
-| Exportadores | HTML autónomo y PDF con contexto sin JS/red | ADR-007 |
-| Importador | Saneamiento y reconstrucción del JSON canónico | ADR-007 |
-| Capa offline | Borradores IndexedDB por cuenta y resolución por duplicado | ADR-006 |
-| PWA | Manifest, service worker y caché del shell | ADR-005 |
+| Componente                | Responsabilidad                                                                   | Decisiones       |
+| ------------------------- | --------------------------------------------------------------------------------- | ---------------- |
+| Pipeline de renderizado   | Único conjunto de reglas de presentación para editor, visualizador y exportadores | ADR-007, ADR-010 |
+| Representación canónica   | JSON versionado con `schemaVersion` y referencias a recursos por UUID             | ADR-002          |
+| Repositorios              | Acceso a documentos, recursos y migraciones; consultas parametrizadas             | ADR-004          |
+| StorageProvider           | Abstracción de almacenamiento de imágenes, firmas y miniaturas                    | ADR-010          |
+| Servicio de autenticación | Sesiones, OAuth, hash Argon2id y cookies seguras                                  | ADR-003          |
+| Servicio de autorización  | Verificación de propiedad antes de cualquier operación privada                    | ADR-003, ADR-004 |
+| Exportadores              | HTML autónomo y PDF con contexto sin JS/red                                       | ADR-007          |
+| Importador                | Saneamiento y reconstrucción del JSON canónico                                    | ADR-007          |
+| Capa offline              | Borradores IndexedDB por cuenta y resolución por duplicado                        | ADR-006          |
+| PWA                       | Manifest, service worker y caché del shell                                        | ADR-005          |
 
 Estructura de directorios prevista (a crear durante la Fase 1):
 

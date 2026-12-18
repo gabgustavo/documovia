@@ -7,8 +7,8 @@
 - **TypeScript en modo estricto**. No se desactivan comprobaciones para lograr una compilación aparentemente correcta.
 - **JavaScript moderno con módulos ES**. No se usa `var`.
 - `const` por defecto; `let` solo cuando sea necesario reasignar.
-- `async/await`, *template literals* y destructuración cuando mejoren la legibilidad.
-- *Optional chaining* y *nullish coalescing* donde corresponda.
+- `async/await`, _template literals_ y destructuración cuando mejoren la legibilidad.
+- _Optional chaining_ y _nullish coalescing_ donde corresponda.
 - `unknown` para datos externos; se evita `any` injustificado y las conversiones inseguras.
 - APIs obsoletas y dependencias abandonadas: prohibidas sin justificación.
 - Gestor único: **pnpm** con `pnpm-lock.yaml` (ADR-009).

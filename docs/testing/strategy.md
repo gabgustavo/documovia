@@ -6,12 +6,12 @@ La estrategia es proporcional a la complejidad del proyecto e incluye pruebas un
 
 ## Herramientas
 
-| Herramienta | Uso previsto |
-| --- | --- |
-| Vitest | Pruebas unitarias y de integración de casos de uso, serialización y saneamiento |
-| Playwright Test | Pruebas E2E de flujos completos y generación/verificación de PDF |
-| axe-core | Comprobaciones automatizadas de accesibilidad WCAG 2.2 AA |
-| Drizzle Kit / SQLite en memoria | Verificación de migraciones y esquema |
+| Herramienta                     | Uso previsto                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| Vitest                          | Pruebas unitarias y de integración de casos de uso, serialización y saneamiento |
+| Playwright Test                 | Pruebas E2E de flujos completos y generación/verificación de PDF                |
+| axe-core                        | Comprobaciones automatizadas de accesibilidad WCAG 2.2 AA                       |
+| Drizzle Kit / SQLite en memoria | Verificación de migraciones y esquema                                           |
 
 ## Niveles
 

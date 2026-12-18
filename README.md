@@ -2,7 +2,7 @@
 
 # Documovia
 
-**Documentos sin límites.** · *Documents without boundaries.*
+**Documentos sin límites.** · _Documents without boundaries._
 
 > **Estado del proyecto:** Documovia se encuentra en fase de **planificación y fundamentos**. La arquitectura y las decisiones técnicas están aprobadas, pero **ninguna funcionalidad del producto está implementada todavía**. Todo lo descrito más abajo como «planificado» corresponde al alcance aprobado, no a código existente.
 
@@ -61,18 +61,18 @@ Los documentos tradicionales, especialmente los PDF, tienen dimensiones fijas. E
 
 ## Stack tecnológico
 
-| Capa | Tecnología | Decisión |
-| --- | --- | --- |
-| Framework | Astro 7.5.x, SSR bajo demanda, `@astrojs/node` | ADR-001 |
-| Lenguaje | TypeScript estricto, Vite ^8.4.2 | ADR-001 |
-| Editor | Tiptap 3 (MIT), JSON canónico propio versionado | ADR-002 |
-| Autenticación | Better Auth 1.7.30 (MIT), Argon2id nativo | ADR-003 |
-| Persistencia | SQLite, better-sqlite3 13.2.0, Drizzle ORM 0.45.4 | ADR-004 |
-| PWA | @vite-pwa/astro 2.0.5 | ADR-005 |
-| Offline | IndexedDB por cuenta | ADR-006 |
-| Exportación | HTML autónomo, Playwright (Apache-2.0) para PDF | ADR-007 |
-| Gestor de paquetes | pnpm con `pnpm-lock.yaml` | ADR-009 |
-| Pruebas | Vitest, Playwright Test, axe-core (planificado) | `docs/testing/strategy.md` |
+| Capa               | Tecnología                                        | Decisión                   |
+| ------------------ | ------------------------------------------------- | -------------------------- |
+| Framework          | Astro 7.5.x, SSR bajo demanda, `@astrojs/node`    | ADR-001                    |
+| Lenguaje           | TypeScript estricto, Vite ^8.4.2                  | ADR-001                    |
+| Editor             | Tiptap 3 (MIT), JSON canónico propio versionado   | ADR-002                    |
+| Autenticación      | Better Auth 1.7.30 (MIT), Argon2id nativo         | ADR-003                    |
+| Persistencia       | SQLite, better-sqlite3 13.2.0, Drizzle ORM 0.45.4 | ADR-004                    |
+| PWA                | @vite-pwa/astro 2.0.5                             | ADR-005                    |
+| Offline            | IndexedDB por cuenta                              | ADR-006                    |
+| Exportación        | HTML autónomo, Playwright (Apache-2.0) para PDF   | ADR-007                    |
+| Gestor de paquetes | pnpm con `pnpm-lock.yaml`                         | ADR-009                    |
+| Pruebas            | Vitest, Playwright Test, axe-core (planificado)   | `docs/testing/strategy.md` |
 
 ## Arquitectura
 
@@ -121,15 +121,15 @@ Detalle en [`docs/deployment/overview.md`](docs/deployment/overview.md) y en [`d
 
 ## Hoja de ruta
 
-| Fase | Nombre | Estado |
-| --- | --- | --- |
-| 0 | Investigación y planificación | Completada |
-| 1 | Fundamentos | En progreso (planificación) |
-| 2 | Administrador de documentos | Pendiente |
-| 3 | Editor enriquecido | Pendiente |
-| 4 | Importación y exportación | Pendiente |
-| 5 | Visualizador y PWA | Pendiente |
-| 6 | Calidad y publicación | Pendiente |
+| Fase | Nombre                        | Estado                      |
+| ---- | ----------------------------- | --------------------------- |
+| 0    | Investigación y planificación | Completada                  |
+| 1    | Fundamentos                   | En progreso (planificación) |
+| 2    | Administrador de documentos   | Pendiente                   |
+| 3    | Editor enriquecido            | Pendiente                   |
+| 4    | Importación y exportación     | Pendiente                   |
+| 5    | Visualizador y PWA            | Pendiente                   |
+| 6    | Calidad y publicación         | Pendiente                   |
 
 Detalle en [`docs/planning/ROADMAP.md`](docs/planning/ROADMAP.md), tareas en [`docs/planning/TASKS.md`](docs/planning/TASKS.md) y estado operativo en [`docs/planning/STATUS.md`](docs/planning/STATUS.md).
 

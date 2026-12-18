@@ -178,8 +178,8 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 
 ## Resumen de estados
 
-| ID | Estado |
-| --- | --- |
+| ID            | Estado    |
+| ------------- | --------- |
 | F1-01 … F1-14 | `pending` |
 
 `F1-06` tiene un bloqueo parcial por credenciales externas. `F1-14` no ha comenzado y ninguna PoC está ejecutada.

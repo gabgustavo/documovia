@@ -19,53 +19,53 @@ La persistencia utiliza **SQLite** con **better-sqlite3 13.2.0**, **Drizzle ORM 
 
 Tabla propiedad de **Better Auth 1.7.30** (ADR-003). Documovia **no redefine su esquema**: consume el usuario autenticado y usa su identificador como clave foránea. Las tablas de sesiones, cuentas y verificación también son gestionadas por Better Auth.
 
-| Columna | Tipo | Descripción |
-| --- | --- | --- |
-| `id` | `TEXT` | Identificador del usuario, gestionado por Better Auth |
-| `email` | `TEXT` | Correo electrónico, único y verificado según el flujo |
-| `name` | `TEXT` | Nombre visible del usuario |
-| `created_at` | `TEXT` | Fecha de creación |
+| Columna      | Tipo   | Descripción                                           |
+| ------------ | ------ | ----------------------------------------------------- |
+| `id`         | `TEXT` | Identificador del usuario, gestionado por Better Auth |
+| `email`      | `TEXT` | Correo electrónico, único y verificado según el flujo |
+| `name`       | `TEXT` | Nombre visible del usuario                            |
+| `created_at` | `TEXT` | Fecha de creación                                     |
 
 Las credenciales de contraseña se almacenan como hash **Argon2id** (`m=19456 KiB`, `t=2`, `p=1`, `nonce` de 16 bytes). Los tokens de proveedores OAuth se cifran en reposo y solo se guardan si son necesarios.
 
 ### `document`
 
-| Columna | Tipo | Restricción | Descripción |
-| --- | --- | --- | --- |
-| `id` | `INTEGER` | `PRIMARY KEY` | Clave interna, nunca expuesta |
-| `uuid` | `TEXT` | `UNIQUE`, `NOT NULL` | Identificador público UUID v4 |
-| `owner_id` | `TEXT` | `FK -> user.id`, `NOT NULL`, `ON DELETE CASCADE` | Propietario del documento |
-| `title` | `TEXT` | `NOT NULL` | Nombre del documento |
-| `content` | `TEXT` | `NOT NULL` | JSON canónico serializado con `schemaVersion` |
-| `schema_version` | `INTEGER` | `NOT NULL` | Versión del esquema documental |
-| `thumbnail_resource_id` | `INTEGER` | `FK -> resource.id`, `NULL` | Miniatura opcional derivada del contenido |
-| `created_at` | `TEXT` | `NOT NULL` | Fecha de creación en UTC |
-| `updated_at` | `TEXT` | `NOT NULL` | Última modificación en UTC |
+| Columna                 | Tipo      | Restricción                                      | Descripción                                   |
+| ----------------------- | --------- | ------------------------------------------------ | --------------------------------------------- |
+| `id`                    | `INTEGER` | `PRIMARY KEY`                                    | Clave interna, nunca expuesta                 |
+| `uuid`                  | `TEXT`    | `UNIQUE`, `NOT NULL`                             | Identificador público UUID v4                 |
+| `owner_id`              | `TEXT`    | `FK -> user.id`, `NOT NULL`, `ON DELETE CASCADE` | Propietario del documento                     |
+| `title`                 | `TEXT`    | `NOT NULL`                                       | Nombre del documento                          |
+| `content`               | `TEXT`    | `NOT NULL`                                       | JSON canónico serializado con `schemaVersion` |
+| `schema_version`        | `INTEGER` | `NOT NULL`                                       | Versión del esquema documental                |
+| `thumbnail_resource_id` | `INTEGER` | `FK -> resource.id`, `NULL`                      | Miniatura opcional derivada del contenido     |
+| `created_at`            | `TEXT`    | `NOT NULL`                                       | Fecha de creación en UTC                      |
+| `updated_at`            | `TEXT`    | `NOT NULL`                                       | Última modificación en UTC                    |
 
 ### `resource`
 
 Imágenes, firmas y miniaturas. El contenido se almacena de forma eficiente y se convierte a Base64 solo durante la exportación HTML (ADR-007). La interfaz `StorageProvider` abstrae si los bytes residen en base de datos o en el sistema de archivos.
 
-| Columna | Tipo | Restricción | Descripción |
-| --- | --- | --- | --- |
-| `id` | `INTEGER` | `PRIMARY KEY` | Clave interna, nunca expuesta |
-| `uuid` | `TEXT` | `UNIQUE`, `NOT NULL` | Identificador público del recurso |
-| `owner_id` | `TEXT` | `FK -> user.id`, `NOT NULL`, `ON DELETE CASCADE` | Propietario del recurso |
-| `document_id` | `INTEGER` | `FK -> document.id`, `NULL`, `ON DELETE CASCADE` | Documento asociado |
-| `kind` | `TEXT` | `NOT NULL` | `image`, `signature` o `thumbnail` |
-| `mime_type` | `TEXT` | `NOT NULL` | Tipo MIME validado |
-| `storage_key` | `TEXT` | `NOT NULL` | Clave opaca para `StorageProvider` |
-| `created_at` | `TEXT` | `NOT NULL` | Fecha de creación en UTC |
+| Columna       | Tipo      | Restricción                                      | Descripción                        |
+| ------------- | --------- | ------------------------------------------------ | ---------------------------------- |
+| `id`          | `INTEGER` | `PRIMARY KEY`                                    | Clave interna, nunca expuesta      |
+| `uuid`        | `TEXT`    | `UNIQUE`, `NOT NULL`                             | Identificador público del recurso  |
+| `owner_id`    | `TEXT`    | `FK -> user.id`, `NOT NULL`, `ON DELETE CASCADE` | Propietario del recurso            |
+| `document_id` | `INTEGER` | `FK -> document.id`, `NULL`, `ON DELETE CASCADE` | Documento asociado                 |
+| `kind`        | `TEXT`    | `NOT NULL`                                       | `image`, `signature` o `thumbnail` |
+| `mime_type`   | `TEXT`    | `NOT NULL`                                       | Tipo MIME validado                 |
+| `storage_key` | `TEXT`    | `NOT NULL`                                       | Clave opaca para `StorageProvider` |
+| `created_at`  | `TEXT`    | `NOT NULL`                                       | Fecha de creación en UTC           |
 
 ### `schema_migrations`
 
 Tabla de control de migraciones versionadas gestionada por Drizzle Kit.
 
-| Columna | Tipo | Descripción |
-| --- | --- | --- |
-| `id` | `INTEGER` | Versión de la migración |
-| `name` | `TEXT` | Nombre descriptivo de la migración |
-| `applied_at` | `TEXT` | Fecha de aplicación en UTC |
+| Columna      | Tipo      | Descripción                        |
+| ------------ | --------- | ---------------------------------- |
+| `id`         | `INTEGER` | Versión de la migración            |
+| `name`       | `TEXT`    | Nombre descriptivo de la migración |
+| `applied_at` | `TEXT`    | Fecha de aplicación en UTC         |
 
 ## Índices previstos
 
