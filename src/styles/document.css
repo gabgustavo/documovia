@@ -1,0 +1,91 @@
+/* Shared rendering rules for viewer and exporters. Independent of the app theme. */
+.document {
+  max-width: var(--reading-width, 72ch);
+  margin-inline: auto;
+  padding: var(--space-6, 1.5rem);
+  font-family: var(--font-reading, Georgia, serif);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #0f172a;
+  overflow-wrap: break-word;
+}
+
+.document h1,
+.document h2,
+.document h3,
+.document h4,
+.document h5,
+.document h6 {
+  line-height: 1.25;
+  margin-block: 1.5em 0.5em;
+}
+
+.document p,
+.document ul,
+.document ol,
+.document blockquote,
+.document table,
+.document figure {
+  margin-block: 0.75em;
+}
+
+.document img,
+.document svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.document table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.document th,
+.document td {
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 0.75rem;
+}
+
+.document blockquote {
+  border-inline-start: 4px solid #14b8a6;
+  padding-inline-start: 1rem;
+  color: #334155;
+}
+
+.document hr {
+  border: 0;
+  border-top: 1px solid #cbd5e1;
+  margin-block: 2rem;
+}
+
+.document figure,
+.document table,
+.document blockquote {
+  break-inside: avoid;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  .document {
+    max-width: none;
+    padding: 0;
+  }
+
+  img,
+  figure,
+  table,
+  blockquote {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,10 @@
+AGENTS.md
+LICENSE.md
+pnpm-lock.yaml
+node_modules
+dist
+.astro
+assets/original
+public/icons
+*.png
+*.ico
