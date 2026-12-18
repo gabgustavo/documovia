@@ -59,8 +59,8 @@ Estado de tareas: 11 `done`, 2 `in_progress` (F1-06, F1-14), 1 `pending` (F1-11)
 
 ## Último commit
 
-- `c1c7a3b` — `feat(editor): add Tiptap editor island with toolbar and autosave` (HEAD).
-- Fase 2 completada (`68e562c`, `07a5ea5`, `0ae5bbe`). Fase 3 en curso: isla Svelte con Tiptap, barra de herramientas, autoguardado debounced y puente al JSON canónico (`c1c7a3b`). 27 tests, validaciones locales y pruebas de humo (auth, ruta protegida, autorización por propiedad y montaje del editor) en verde.
+- `ef52327` — `fix(db): apply migrations automatically on first access` (HEAD).
+- Fase 2 completada (`68e562c`, `07a5ea5`, `0ae5bbe`). Fase 3 en curso: isla Svelte con Tiptap, barra de herramientas, autoguardado, subida de imágenes validada y recurso privado (hasta `0ba6d9f`); corregido el registro de usuarios aplicando migraciones automáticamente (`ef52327`). 29 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
