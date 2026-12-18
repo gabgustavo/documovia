@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware'
 import { getAuth } from './infrastructure/auth'
+import { applySecurityHeaders } from './lib/security-headers'
 
 export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.session = null
@@ -26,5 +27,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     )
   }
 
-  return next()
+  const response = await next()
+  return applySecurityHeaders(response)
 })

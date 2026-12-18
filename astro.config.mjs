@@ -9,6 +9,9 @@ const siteUrl = process.env.PUBLIC_SITE_URL ?? 'http://localhost:4321'
 export default defineConfig({
   site: siteUrl,
   output: 'server',
+  build: {
+    inlineStylesheets: 'never',
+  },
   adapter: node({ mode: 'standalone' }),
   integrations: [
     svelte(),

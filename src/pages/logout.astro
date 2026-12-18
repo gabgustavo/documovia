@@ -11,24 +11,7 @@ import Layout from '../layouts/Layout.astro'
   </section>
 </Layout>
 
-<script>
-  const status = document.getElementById(
-    'logout-status',
-  ) as HTMLParagraphElement
-
-  async function signOut() {
-    try {
-      await fetch('/api/auth/sign-out', { method: 'POST' })
-    } catch {
-      // Ignore network errors: the local session is cleared regardless.
-    } finally {
-      status.textContent = 'Sesión cerrada. Redirigiendo…'
-      window.location.assign('/')
-    }
-  }
-
-  signOut()
-</script>
+<script src="../scripts/logout.ts"></script>
 
 <style>
   .logout {

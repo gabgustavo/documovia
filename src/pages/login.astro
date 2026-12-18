@@ -45,36 +45,7 @@ import Layout from '../layouts/Layout.astro'
   </section>
 </Layout>
 
-<script>
-  const form = document.getElementById('login-form') as HTMLFormElement
-  const error = document.getElementById('auth-error') as HTMLParagraphElement
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault()
-    error.textContent = ''
-    const data = Object.fromEntries(new FormData(form))
-
-    const response = await fetch('/api/auth/sign-in/email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: data.email, password: data.password }),
-    })
-
-    if (!response.ok) {
-      let message = 'No se pudo iniciar sesión.'
-      try {
-        const payload = await response.json()
-        message = payload.message ?? message
-      } catch {
-        // Keep the default message when the body is not JSON.
-      }
-      error.textContent = message
-      return
-    }
-
-    window.location.assign('/')
-  })
-</script>
+<script src="../scripts/login.ts"></script>
 
 <style>
   .auth {
