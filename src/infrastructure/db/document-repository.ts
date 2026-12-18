@@ -1,5 +1,8 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
-import type { DocumentRepository } from '../../application/documents/document-repository'
+import { and, asc, desc, eq, isNull, like, type SQL, sql } from 'drizzle-orm'
+import type {
+  DocumentRepository,
+  ListDocumentsQuery,
+} from '../../application/documents/document-repository'
 import type {
   DocumentRecord,
   NewDocument,
@@ -81,12 +84,43 @@ export class DrizzleDocumentRepository implements DocumentRepository {
     return row ? mapDocument(row) : null
   }
 
-  async listByOwner(ownerId: string): Promise<DocumentRecord[]> {
+  async listByOwner(
+    ownerId: string,
+    query?: ListDocumentsQuery,
+  ): Promise<DocumentRecord[]> {
+    const conditions = [
+      eq(document.ownerId, ownerId),
+      isNull(document.deletedAt),
+    ]
+    const search = query?.search?.trim()
+    if (search) conditions.push(like(document.title, `%${search}%`))
+
+    let order: SQL
+    switch (query?.sort) {
+      case 'name_asc':
+        order = asc(document.title)
+        break
+      case 'name_desc':
+        order = desc(document.title)
+        break
+      case 'created_desc':
+        order = desc(document.createdAt)
+        break
+      case 'created_asc':
+        order = asc(document.createdAt)
+        break
+      case 'updated_asc':
+        order = asc(document.updatedAt)
+        break
+      default:
+        order = desc(document.updatedAt)
+    }
+
     const rows = await this.db
       .select()
       .from(document)
-      .where(and(eq(document.ownerId, ownerId), isNull(document.deletedAt)))
-      .orderBy(desc(document.updatedAt))
+      .where(and(...conditions))
+      .orderBy(order)
     return rows.map(mapDocument)
   }
 

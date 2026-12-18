@@ -2,6 +2,11 @@ import { actions } from 'astro:actions'
 
 type ActionKind = 'create' | 'rename' | 'duplicate' | 'delete'
 
+const sortSelect = document.querySelector<HTMLSelectElement>(
+  'select[data-auto-submit]',
+)
+sortSelect?.addEventListener('change', () => sortSelect.form?.requestSubmit())
+
 const forms = document.querySelectorAll<HTMLFormElement>(
   'form[data-document-action]',
 )

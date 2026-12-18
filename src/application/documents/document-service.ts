@@ -7,7 +7,10 @@ import {
   serializeCanonicalDocument,
 } from '../../lib/document/canonical'
 import { isPublicId, newPublicId } from '../../lib/uuid'
-import type { DocumentRepository } from './document-repository'
+import type {
+  DocumentRepository,
+  ListDocumentsQuery,
+} from './document-repository'
 
 /** Application use cases for private documents. */
 export class DocumentService {
@@ -38,8 +41,11 @@ export class DocumentService {
     return record
   }
 
-  async list(ownerId: string): Promise<DocumentRecord[]> {
-    return this.repository.listByOwner(ownerId)
+  async list(
+    ownerId: string,
+    query?: ListDocumentsQuery,
+  ): Promise<DocumentRecord[]> {
+    return this.repository.listByOwner(ownerId, query)
   }
 
   async rename(

@@ -81,6 +81,25 @@ describe('DocumentService authorization', () => {
     ).rejects.toBeInstanceOf(ResourceNotFoundError)
   })
 
+  it('searches and sorts documents by title', async () => {
+    await service.create('owner', 'zzz Charlie')
+    await service.create('owner', 'zzz Alpha')
+    await service.create('owner', 'zzz Bravo')
+
+    const sorted = await service.list('owner', {
+      search: 'zzz',
+      sort: 'name_asc',
+    })
+    expect(sorted.map((d) => d.title)).toEqual([
+      'zzz Alpha',
+      'zzz Bravo',
+      'zzz Charlie',
+    ])
+
+    const filtered = await service.list('owner', { search: 'zzz Charlie' })
+    expect(filtered.map((d) => d.title)).toEqual(['zzz Charlie'])
+  })
+
   it('duplicates into a new independent public id', async () => {
     const original = await service.create('owner', 'Original')
     const copy = await service.duplicate('owner', original.publicId)

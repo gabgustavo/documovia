@@ -2,13 +2,57 @@
 import { actions } from 'astro:actions'
 import Layout from '../../layouts/Layout.astro'
 import { getDocumentService } from '../../lib/container'
+import { previewFromDocumentJson } from '../../lib/document/plain-text'
+import type { DocumentSort } from '../../application/documents/document-repository'
 
 if (!Astro.locals.user) {
   return Astro.redirect('/login')
 }
 
 const user = Astro.locals.user
-const documents = await getDocumentService().list(user.id)
+
+const SORTS: DocumentSort[] = [
+  'updated_desc',
+  'updated_asc',
+  'name_asc',
+  'name_desc',
+  'created_desc',
+  'created_asc',
+]
+
+const q = Astro.url.searchParams.get('q')?.trim() ?? ''
+const viewParam = Astro.url.searchParams.get('view')
+const viewCookie = Astro.cookies.get('documovia_view')?.value
+const view =
+  viewParam === 'grid' || viewParam === 'table'
+    ? viewParam
+    : viewCookie === 'grid'
+      ? 'grid'
+      : 'table'
+if (viewParam === 'grid' || viewParam === 'table') {
+  Astro.cookies.set('documovia_view', view, {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+  })
+}
+
+const sortParam = Astro.url.searchParams.get('sort')
+const sort: DocumentSort = SORTS.includes(sortParam as DocumentSort)
+  ? (sortParam as DocumentSort)
+  : 'updated_desc'
+
+const documents = await getDocumentService().list(user.id, {
+  search: q || undefined,
+  sort,
+})
+
+function toggleViewUrl(nextView: 'grid' | 'table'): string {
+  const params = new URLSearchParams({ view: nextView })
+  if (q) params.set('q', q)
+  if (sort !== 'updated_desc') params.set('sort', sort)
+  return `/documents?${params.toString()}`
+}
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' })
 
@@ -33,6 +77,45 @@ function formatDate(value: string): string {
   <section class="documents" aria-labelledby="documents-title">
     <h1 id="documents-title">Documentos</h1>
 
+    <form class="toolbar" method="GET" action="/documents">
+      <label class="visually-hidden" for="search">
+        Buscar documentos
+      </label>
+      <input id="search" name="q" value={q} placeholder="Buscar documentos…" />
+      <label class="visually-hidden" for="sort">
+        Ordenar documentos
+      </label>
+      <select id="sort" name="sort" data-auto-submit>
+        <option value="updated_desc" selected={sort === 'updated_desc'}>
+          Más recientes
+        </option>
+        <option value="updated_asc" selected={sort === 'updated_asc'}>
+          Menos recientes
+        </option>
+        <option value="name_asc" selected={sort === 'name_asc'}>
+          Nombre (A-Z)
+        </option>
+        <option value="name_desc" selected={sort === 'name_desc'}>
+          Nombre (Z-A)
+        </option>
+        <option value="created_desc" selected={sort === 'created_desc'}>
+          Creados recientes
+        </option>
+        <option value="created_asc" selected={sort === 'created_asc'}>
+          Creados antiguos
+        </option>
+      </select>
+      <button type="submit">Buscar</button>
+      <div class="views" role="group" aria-label="Vista">
+        <a href={toggleViewUrl('table')} aria-pressed={view === 'table'}>
+          Tabla
+        </a>
+        <a href={toggleViewUrl('grid')} aria-pressed={view === 'grid'}>
+          Cuadrícula
+        </a>
+      </div>
+    </form>
+
     <form
       class="create"
       method="POST"
@@ -52,9 +135,56 @@ function formatDate(value: string): string {
     </form>
 
     {documents.length === 0 ? (
-      <p class="empty">
-        Aún no tienes documentos. Crea el primero para empezar.
-      </p>
+      <p class="empty">No se encontraron documentos.</p>
+    ) : view === 'grid' ? (
+      <ul class="grid">
+        {documents.map((document) => {
+          const preview = previewFromDocumentJson(document.contentJson)
+          return (
+            <li class="card">
+              <a class="thumb" href={`/documents/${document.publicId}`}>
+                {preview || <span class="placeholder">Documento vacío</span>}
+              </a>
+              <div class="card-body">
+                <a class="title" href={`/documents/${document.publicId}`}>
+                  {document.title}
+                </a>
+                <time datetime={document.updatedAt}>
+                  {formatDate(document.updatedAt)}
+                </time>
+                <div class="actions">
+                  <form
+                    method="POST"
+                    action={actions.documents.duplicate}
+                    data-document-action="duplicate"
+                  >
+                    <input
+                      type="hidden"
+                      name="publicId"
+                      value={document.publicId}
+                    />
+                    <button type="submit">Duplicar</button>
+                  </form>
+                  <form
+                    method="POST"
+                    action={actions.documents.remove}
+                    data-document-action="delete"
+                  >
+                    <input
+                      type="hidden"
+                      name="publicId"
+                      value={document.publicId}
+                    />
+                    <button type="submit" class="danger">
+                      Eliminar
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     ) : (
       <table>
         <caption class="visually-hidden">Lista de documentos</caption>
@@ -159,9 +289,41 @@ function formatDate(value: string): string {
   }
 
   .documents {
-    max-width: 60rem;
+    max-width: 64rem;
     margin-inline: auto;
     padding: var(--space-8) var(--space-4);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-block: var(--space-4);
+  }
+
+  .toolbar input {
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  .views {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .views a {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+  }
+
+  .views a[aria-pressed='true'] {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
   }
 
   .create {
@@ -175,11 +337,13 @@ function formatDate(value: string): string {
   }
 
   input,
+  select,
   button {
     font: inherit;
   }
 
-  input {
+  input,
+  select {
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -219,6 +383,7 @@ function formatDate(value: string): string {
     display: flex;
     gap: var(--space-2);
     flex-wrap: wrap;
+    align-items: center;
   }
 
   .actions form {
@@ -229,6 +394,53 @@ function formatDate(value: string): string {
 
   .actions input {
     max-width: 10rem;
+  }
+
+  .grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    margin-block-start: var(--space-4);
+  }
+
+  .card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .thumb {
+    display: block;
+    min-height: 8rem;
+    padding: var(--space-4);
+    text-decoration: none;
+    color: var(--color-text-muted);
+    font-family: var(--font-reading);
+    background:
+      linear-gradient(180deg, transparent 1.5rem, var(--color-border) 1.5rem),
+      var(--color-surface);
+    background-size: 100% 1.6rem;
+    overflow: hidden;
+  }
+
+  .thumb .placeholder {
+    font-style: italic;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .card-body .title {
+    font-weight: 700;
   }
 
   .empty {

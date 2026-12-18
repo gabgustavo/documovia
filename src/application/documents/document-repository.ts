@@ -5,6 +5,19 @@ import type {
   ResourceRecord,
 } from '../../domain/document'
 
+export type DocumentSort =
+  | 'updated_desc'
+  | 'updated_asc'
+  | 'name_asc'
+  | 'name_desc'
+  | 'created_desc'
+  | 'created_asc'
+
+export interface ListDocumentsQuery {
+  search?: string
+  sort?: DocumentSort
+}
+
 /** Persistence port for documents and their private resources. */
 export interface DocumentRepository {
   create(input: NewDocument): Promise<DocumentRecord>
@@ -12,7 +25,10 @@ export interface DocumentRepository {
     ownerId: string,
     publicId: string,
   ): Promise<DocumentRecord | null>
-  listByOwner(ownerId: string): Promise<DocumentRecord[]>
+  listByOwner(
+    ownerId: string,
+    query?: ListDocumentsQuery,
+  ): Promise<DocumentRecord[]>
   updateContent(
     ownerId: string,
     publicId: string,
