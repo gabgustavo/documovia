@@ -1,10 +1,12 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 
 export type ShapeVariant = 'rounded' | 'square' | 'pill' | 'circle'
+export type ShapeSize = 'small' | 'medium' | 'large'
 
 export interface ShapeAttrs {
   variant: ShapeVariant
   background: string
+  size: ShapeSize
   align: 'left' | 'center' | 'right' | 'justify'
 }
 
@@ -41,6 +43,12 @@ export const Shape = Node.create({
         renderHTML: (attrs) => ({
           style: `background-color: ${attrs.background}`,
         }),
+      },
+      size: {
+        default: 'medium',
+        parseHTML: (el) =>
+          (el.getAttribute('data-size') as ShapeSize) || 'medium',
+        renderHTML: (attrs) => ({ 'data-size': attrs.size as string }),
       },
       align: {
         default: 'center',

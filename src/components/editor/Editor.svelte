@@ -211,7 +211,7 @@
     emojiOpen = false
   }
 
-  function insertShape(attrs: { variant: ShapeVariant; background: string }) {
+  function insertShape(attrs: { variant: ShapeVariant; background: string; size: 'small' | 'medium' | 'large' }) {
     editor?.chain().focus().insertShape(attrs).run()
     shapeOpen = false
     scheduleSave()
@@ -734,6 +734,19 @@
     padding: 1.5rem;
     margin-block: 1rem;
     text-align: center;
+    min-width: 40%;
+  }
+
+  .content :global([data-shape][data-size='small']) {
+    max-width: 45%;
+  }
+
+  .content :global([data-shape][data-size='medium']) {
+    max-width: 70%;
+  }
+
+  .content :global([data-shape][data-size='large']) {
+    max-width: 100%;
   }
 
   .content :global([data-shape][data-variant='rounded']) {
