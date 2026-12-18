@@ -1,0 +1,91 @@
+import { ActionError, defineAction } from 'astro:actions'
+import { z } from 'astro/zod'
+import { ResourceNotFoundError } from '../domain/errors'
+import { getDocumentService } from '../lib/container'
+
+const publicId = z.string().min(1)
+const title = z.string().trim().min(1).max(200)
+
+function toActionError(error: unknown): never {
+  if (error instanceof ResourceNotFoundError) {
+    throw new ActionError({ code: 'NOT_FOUND', message: 'Document not found' })
+  }
+  throw error
+}
+
+function requireUserId(user: { id: string } | null): string {
+  if (!user)
+    throw new ActionError({
+      code: 'UNAUTHORIZED',
+      message: 'Authentication required',
+    })
+  return user.id
+}
+
+export const server = {
+  documents: {
+    create: defineAction({
+      accept: 'form',
+      input: z.object({
+        title: z.string().trim().max(200).nullable().optional(),
+      }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          const document = await getDocumentService().create(
+            userId,
+            input.title ?? undefined,
+          )
+          return { publicId: document.publicId }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    rename: defineAction({
+      accept: 'form',
+      input: z.object({ publicId, title }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          await getDocumentService().rename(userId, input.publicId, input.title)
+          return { ok: true }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    duplicate: defineAction({
+      accept: 'form',
+      input: z.object({ publicId }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          const document = await getDocumentService().duplicate(
+            userId,
+            input.publicId,
+          )
+          return { publicId: document.publicId }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+
+    remove: defineAction({
+      accept: 'form',
+      input: z.object({ publicId }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+        try {
+          await getDocumentService().remove(userId, input.publicId)
+          return { ok: true }
+        } catch (error) {
+          toActionError(error)
+        }
+      },
+    }),
+  },
+}

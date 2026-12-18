@@ -1,0 +1,238 @@
+---
+import { actions } from 'astro:actions'
+import Layout from '../../layouts/Layout.astro'
+import { getDocumentService } from '../../lib/container'
+
+if (!Astro.locals.user) {
+  return Astro.redirect('/login')
+}
+
+const user = Astro.locals.user
+const documents = await getDocumentService().list(user.id)
+
+const dateFormatter = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' })
+
+function formatDate(value: string): string {
+  const date = new Date(`${value.replace(' ', 'T')}Z`)
+  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
+}
+---
+
+<Layout
+  title="Documentos — Documovia"
+  description="Administra tus documentos de Documovia."
+>
+  <header class="appbar">
+    <span class="brand">Documovia</span>
+    <nav aria-label="Cuenta">
+      <span class="account">{user.email}</span>
+      <a href="/logout">Cerrar sesión</a>
+    </nav>
+  </header>
+
+  <section class="documents" aria-labelledby="documents-title">
+    <h1 id="documents-title">Documentos</h1>
+
+    <form
+      class="create"
+      method="POST"
+      action={actions.documents.create}
+      data-document-action="create"
+    >
+      <label class="visually-hidden" for="new-title">
+        Nombre del nuevo documento
+      </label>
+      <input
+        id="new-title"
+        name="title"
+        placeholder="Nombre del nuevo documento"
+        maxlength="200"
+      />
+      <button type="submit">Crear documento</button>
+    </form>
+
+    {documents.length === 0 ? (
+      <p class="empty">
+        Aún no tienes documentos. Crea el primero para empezar.
+      </p>
+    ) : (
+      <table>
+        <caption class="visually-hidden">Lista de documentos</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Creado</th>
+            <th scope="col">Modificado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {documents.map((document) => (
+            <tr>
+              <td>
+                <a href={`/documents/${document.publicId}`}>{document.title}</a>
+              </td>
+              <td>
+                <time datetime={document.createdAt}>
+                  {formatDate(document.createdAt)}
+                </time>
+              </td>
+              <td>
+                <time datetime={document.updatedAt}>
+                  {formatDate(document.updatedAt)}
+                </time>
+              </td>
+              <td class="actions">
+                <form
+                  method="POST"
+                  action={actions.documents.rename}
+                  data-document-action="rename"
+                >
+                  <input
+                    type="hidden"
+                    name="publicId"
+                    value={document.publicId}
+                  />
+                  <input
+                    name="title"
+                    value={document.title}
+                    aria-label={`Renombrar ${document.title}`}
+                    maxlength="200"
+                    required
+                  />
+                  <button type="submit">Renombrar</button>
+                </form>
+                <form
+                  method="POST"
+                  action={actions.documents.duplicate}
+                  data-document-action="duplicate"
+                >
+                  <input
+                    type="hidden"
+                    name="publicId"
+                    value={document.publicId}
+                  />
+                  <button type="submit">Duplicar</button>
+                </form>
+                <form
+                  method="POST"
+                  action={actions.documents.remove}
+                  data-document-action="delete"
+                >
+                  <input
+                    type="hidden"
+                    name="publicId"
+                    value={document.publicId}
+                  />
+                  <button type="submit" class="danger">
+                    Eliminar
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Layout>
+
+<script src="../../scripts/documents.ts"></script>
+
+<style>
+  .appbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand {
+    font-weight: 700;
+  }
+
+  .account {
+    color: var(--color-text-muted);
+    margin-inline-end: var(--space-3);
+  }
+
+  .documents {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .create {
+    display: flex;
+    gap: var(--space-2);
+    margin-block: var(--space-4);
+  }
+
+  .create input {
+    flex: 1;
+  }
+
+  input,
+  button {
+    font: inherit;
+  }
+
+  input {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  button {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: white;
+    cursor: pointer;
+  }
+
+  button.danger {
+    background: transparent;
+    color: var(--color-danger);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block-start: var(--space-4);
+  }
+
+  th,
+  td {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .actions form {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .actions input {
+    max-width: 10rem;
+  }
+
+  .empty {
+    margin-block-start: var(--space-8);
+    color: var(--color-text-muted);
+  }
+</style>

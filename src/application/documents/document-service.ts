@@ -6,12 +6,19 @@ import {
   emptyDocument,
   serializeCanonicalDocument,
 } from '../../lib/document/canonical'
-import { newPublicId, parsePublicId } from '../../lib/uuid'
+import { isPublicId, newPublicId } from '../../lib/uuid'
 import type { DocumentRepository } from './document-repository'
 
 /** Application use cases for private documents. */
 export class DocumentService {
   constructor(private readonly repository: DocumentRepository) {}
+
+  /** Validates a public id, hiding non-existent or malformed references as 404. */
+  private resolveId(publicId: string): string {
+    if (!isPublicId(publicId))
+      throw new ResourceNotFoundError('Document not found')
+    return publicId
+  }
 
   async create(ownerId: string, title = 'Sin título'): Promise<DocumentRecord> {
     return this.repository.create({
@@ -25,7 +32,7 @@ export class DocumentService {
   }
 
   async getOwned(ownerId: string, publicId: string): Promise<DocumentRecord> {
-    const id = parsePublicId(publicId)
+    const id = this.resolveId(publicId)
     const record = await this.repository.findOwnedByPublicId(ownerId, id)
     if (!record) throw new ResourceNotFoundError('Document not found')
     return record
@@ -40,7 +47,7 @@ export class DocumentService {
     publicId: string,
     title: string,
   ): Promise<DocumentRecord> {
-    const id = parsePublicId(publicId)
+    const id = this.resolveId(publicId)
     const record = await this.repository.rename(ownerId, id, title)
     if (!record) throw new ResourceNotFoundError('Document not found')
     return record
@@ -51,21 +58,21 @@ export class DocumentService {
     publicId: string,
     contentJson: string,
   ): Promise<DocumentRecord> {
-    const id = parsePublicId(publicId)
+    const id = this.resolveId(publicId)
     const record = await this.repository.updateContent(ownerId, id, contentJson)
     if (!record) throw new ResourceNotFoundError('Document not found')
     return record
   }
 
   async duplicate(ownerId: string, publicId: string): Promise<DocumentRecord> {
-    const id = parsePublicId(publicId)
+    const id = this.resolveId(publicId)
     const record = await this.repository.duplicate(ownerId, id, newPublicId())
     if (!record) throw new ResourceNotFoundError('Document not found')
     return record
   }
 
   async remove(ownerId: string, publicId: string): Promise<void> {
-    const id = parsePublicId(publicId)
+    const id = this.resolveId(publicId)
     if (!(await this.repository.softDelete(ownerId, id))) {
       throw new ResourceNotFoundError('Document not found')
     }

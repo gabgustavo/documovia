@@ -1,0 +1,92 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ResourceNotFoundError } from '../../src/domain/errors'
+import { DocumentService } from '../../src/application/documents/document-service'
+import {
+  createDatabase,
+  type DatabaseBundle,
+} from '../../src/infrastructure/db/client'
+import { DrizzleDocumentRepository } from '../../src/infrastructure/db/document-repository'
+import { user } from '../../src/infrastructure/auth/schema'
+
+const migrationsFolder = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../src/infrastructure/db/migrations',
+)
+
+describe('DocumentService authorization', () => {
+  let bundle: DatabaseBundle
+  let service: DocumentService
+
+  beforeAll(async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'documovia-service-'))
+    bundle = createDatabase(join(dir, 'test.db'))
+    migrate(bundle.db, { migrationsFolder })
+    await bundle.db.insert(user).values([
+      { id: 'owner', name: 'Owner', email: 'owner@example.com' },
+      { id: 'intruder', name: 'Intruder', email: 'intruder@example.com' },
+    ])
+    service = new DocumentService(new DrizzleDocumentRepository(bundle.db))
+  })
+
+  afterAll(() => {
+    bundle.sqlite.close()
+    rmSync(dirname(bundle.sqlite.name), { recursive: true, force: true })
+  })
+
+  it('creates, lists, renames and soft-deletes a document', async () => {
+    const created = await service.create('owner', 'Notas')
+    expect(created.title).toBe('Notas')
+    expect(
+      (await service.list('owner')).some(
+        (d) => d.publicId === created.publicId,
+      ),
+    ).toBe(true)
+
+    const renamed = await service.rename(
+      'owner',
+      created.publicId,
+      'Notas finales',
+    )
+    expect(renamed.title).toBe('Notas finales')
+
+    await service.remove('owner', created.publicId)
+    expect(
+      (await service.list('owner')).some(
+        (d) => d.publicId === created.publicId,
+      ),
+    ).toBe(false)
+  })
+
+  it('returns a 404 for a foreign or malformed document id', async () => {
+    const created = await service.create('owner', 'Privado')
+
+    await expect(
+      service.getOwned('intruder', created.publicId),
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+    await expect(
+      service.rename('intruder', created.publicId, 'Robo'),
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+    await expect(
+      service.remove('intruder', created.publicId),
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+
+    // A malformed id must not reveal anything other than 404.
+    await expect(
+      service.getOwned('owner', 'documents/1'),
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+  })
+
+  it('duplicates into a new independent public id', async () => {
+    const original = await service.create('owner', 'Original')
+    const copy = await service.duplicate('owner', original.publicId)
+
+    expect(copy.publicId).not.toBe(original.publicId)
+    expect(copy.title).toContain('Original')
+    expect(await service.getOwned('owner', copy.publicId)).not.toBeNull()
+  })
+})
