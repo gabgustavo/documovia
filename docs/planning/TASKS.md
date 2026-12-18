@@ -172,7 +172,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** cada PoC tiene resultado verificado o bloqueo documentado.
 - **Pruebas:** las propias PoC.
 - **Entregable:** registro de resultados y commit `test:` o `docs:`.
-- **Estado:** `pending`.
+- **Estado:** `in_progress` (Tiptap↔JSON canónico verificado con `tests/poc/tiptap-roundtrip.test.ts`; Better Auth + SSR + SQLite verificado con prueba de humo de registro/login; precaché PWA verificado en build. Pendientes: PDF sin JS/red, exportación HTML sin red y resolución offline).
 
 ---
 
@@ -193,9 +193,9 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 | F1-11 | `pending`     | Edición offline no iniciada                                     |
 | F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests              |
 | F1-13 | `done`        | CI configurada                                                  |
-| F1-14 | `pending`     | PoC de alto riesgo no ejecutadas                                |
+| F1-14 | `in_progress` | Tiptap/Auth/PWA verificadas; PDF, HTML y offline pendientes     |
 
-`F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` y `F1-14` no han comenzado.
+`F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` (edición offline) no ha comenzado; `F1-14` tiene tres PoC verificadas y tres pendientes.
 
 ## Referencias
 
