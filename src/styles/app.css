@@ -143,6 +143,17 @@ button:disabled {
   border-color: transparent;
 }
 
+.btn-danger-solid {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #fff;
+}
+
+.btn-danger-solid:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
 .btn-icon {
   padding: 0.5rem;
   line-height: 0;
@@ -200,6 +211,32 @@ button:disabled {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ Toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translate(-50%, 1rem);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-ink);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+  z-index: 200;
+  max-width: min(90vw, 24rem);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* ------------------------------------------------------- App shell/nav */

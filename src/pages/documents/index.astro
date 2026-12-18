@@ -257,6 +257,7 @@ const hasDocs = documents.length > 0
                         type="button"
                         data-action="delete"
                         data-id={document.publicId}
+                        data-title={document.title}
                         aria-label={`Eliminar ${document.title}`}
                         title="Eliminar"
                       >
@@ -367,6 +368,7 @@ const hasDocs = documents.length > 0
                       type="button"
                       data-action="delete"
                       data-id={document.publicId}
+                      data-title={document.title}
                       aria-label={`Eliminar ${document.title}`}
                       title="Eliminar"
                     >
@@ -396,11 +398,84 @@ const hasDocs = documents.length > 0
       </>
     )}
   </main>
+
+  <dialog id="rename-dialog" class="dialog">
+    <form method="dialog">
+      <h2>Renombrar documento</h2>
+      <div class="field">
+        <label for="rename-input">Nuevo nombre</label>
+        <input id="rename-input" class="input" maxlength="200" required />
+      </div>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost">
+          Cancelar
+        </button>
+        <button value="confirm" class="btn btn-primary">
+          Guardar
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="dialog">
+    <form method="dialog">
+      <h2>Eliminar documento</h2>
+      <p class="dialog-text">
+        Se eliminará «<strong id="delete-title"></strong>». Esta acción no se
+        puede deshacer.
+      </p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost">
+          Cancelar
+        </button>
+        <button value="delete" class="btn btn-danger-solid">
+          Eliminar
+        </button>
+      </div>
+    </form>
+  </dialog>
 </Layout>
 
 <script src="../../scripts/documents.ts"></script>
 
 <style>
+  .dialog {
+    width: min(100% - 2rem, 24rem);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+  }
+
+  .dialog::backdrop {
+    background: rgb(15 23 42 / 55%);
+  }
+
+  .dialog h2 {
+    margin: 0 0 var(--space-4);
+    font-size: 1.125rem;
+  }
+
+  .dialog form {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .dialog-text {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
   .toolbar {
     display: flex;
     flex-wrap: wrap;
