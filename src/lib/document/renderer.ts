@@ -47,10 +47,19 @@ function renderMarks(text: string, marks: CanonicalMark[]): string {
         break
       }
       case 'textStyle': {
+        const styles: string[] = []
         const color = mark.attrs?.color
-        out = color
-          ? `<span style="color:${escapeAttr(String(color))}">${out}</span>`
-          : out
+        const fontFamily = mark.attrs?.fontFamily
+        const fontSize = mark.attrs?.fontSize
+        const lineHeight = mark.attrs?.lineHeight
+        if (color) styles.push(`color:${escapeAttr(String(color))}`)
+        if (fontFamily)
+          styles.push(`font-family:${escapeAttr(String(fontFamily))}`)
+        if (fontSize) styles.push(`font-size:${escapeAttr(String(fontSize))}`)
+        if (lineHeight)
+          styles.push(`line-height:${escapeAttr(String(lineHeight))}`)
+        if (styles.length)
+          out = `<span style="${styles.join(';')}">${out}</span>`
         break
       }
       case 'highlight': {

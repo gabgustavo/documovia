@@ -10,7 +10,7 @@
   import { TableHeader } from '@tiptap/extension-table-header'
   import { TableRow } from '@tiptap/extension-table-row'
   import { TextAlign } from '@tiptap/extension-text-align'
-  import { TextStyle } from '@tiptap/extension-text-style'
+  import { FontFamily, TextStyle } from '@tiptap/extension-text-style'
   import StarterKit from '@tiptap/starter-kit'
   import { actions } from 'astro:actions'
   import {
@@ -54,6 +54,56 @@
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let titleTimer: ReturnType<typeof setTimeout> | undefined
 
+  interface FontOption {
+    name: string
+    value: string
+  }
+
+  const fontGroups: { label: string; fonts: FontOption[] }[] = [
+    {
+      label: 'Serif',
+      fonts: [
+        { name: 'Georgia', value: "Georgia, 'Times New Roman', serif" },
+        { name: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+        { name: 'Garamond', value: "Garamond, 'Book Antiqua', serif" },
+        { name: 'Palatino', value: "'Palatino Linotype', Palatino, serif" },
+        { name: 'Cambria', value: 'Cambria, Cochin, Georgia, serif' },
+      ],
+    },
+    {
+      label: 'Sans-serif',
+      fonts: [
+        { name: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+        { name: 'Helvetica', value: 'Helvetica, Arial, sans-serif' },
+        { name: 'Segoe UI', value: "'Segoe UI', Tahoma, sans-serif" },
+        { name: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
+        { name: 'Tahoma', value: 'Tahoma, Verdana, sans-serif' },
+        { name: 'Trebuchet MS', value: "'Trebuchet MS', 'Segoe UI', sans-serif" },
+        { name: 'Calibri', value: "Calibri, 'Segoe UI', sans-serif" },
+        { name: 'Century Gothic', value: "'Century Gothic', 'Segoe UI', sans-serif" },
+        { name: 'Impact', value: 'Impact, Haettenschweiler, sans-serif' },
+      ],
+    },
+    {
+      label: 'Monoespaciada',
+      fonts: [
+        { name: 'Courier New', value: "'Courier New', Courier, monospace" },
+        { name: 'Lucida Console', value: "'Lucida Console', Monaco, monospace" },
+        { name: 'Consolas', value: 'Consolas, Menlo, monospace' },
+        { name: 'Monaco', value: "Monaco, 'Lucida Console', monospace" },
+      ],
+    },
+    {
+      label: 'Escritura / Decorativa',
+      fonts: [
+        { name: 'Comic Sans MS', value: "'Comic Sans MS', 'Comic Sans', cursive" },
+        { name: 'Brush Script MT', value: "'Brush Script MT', 'Brush Script Std', cursive" },
+        { name: 'Lucida Handwriting', value: "'Lucida Handwriting', cursive" },
+        { name: 'Papyrus', value: 'Papyrus, fantasy' },
+      ],
+    },
+  ]
+
   onMount(() => {
     if (!element) return
     editor = new Editor({
@@ -61,6 +111,7 @@
       extensions: [
         StarterKit,
         TextStyle,
+        FontFamily,
         Color,
         Highlight.configure({ multicolor: true }),
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
@@ -169,6 +220,13 @@
     if (!editor) return
     if (value === 'paragraph') editor.chain().focus().setParagraph().run()
     else editor.chain().focus().toggleHeading({ level: Number(value) }).run()
+  }
+
+  function applyFontFamily(event: Event) {
+    const select = event.currentTarget as HTMLSelectElement
+    if (!editor) return
+    if (select.value) editor.chain().focus().setFontFamily(select.value).run()
+    else editor.chain().focus().unsetFontFamily().run()
   }
 
   function openLinkEditor() {
@@ -323,6 +381,16 @@
     </div>
 
     <div class="group">
+      <select class="font" aria-label="Familia tipográfica" title="Familia tipográfica" disabled={!editor} onchange={applyFontFamily}>
+        <option value="">Predeterminada</option>
+        {#each fontGroups as group (group.label)}
+          <optgroup label={group.label}>
+            {#each group.fonts as font (font.name)}
+              <option value={font.value} style={`font-family:${font.value}`}>{font.name}</option>
+            {/each}
+          </optgroup>
+        {/each}
+      </select>
       <button type="button" class="tool" aria-label="Negrita" title="Negrita" disabled={!editor} onclick={() => editor?.chain().focus().toggleBold().run()}>
         <span class="glyph bold">B</span>
       </button>
@@ -678,6 +746,22 @@
   }
 
   .block:hover:not(:disabled) {
+    border-color: var(--color-border);
+  }
+
+  .font {
+    height: 1.75rem;
+    max-width: 10rem;
+    padding: 0 0.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .font:hover:not(:disabled) {
     border-color: var(--color-border);
   }
 

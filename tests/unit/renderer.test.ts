@@ -107,6 +107,45 @@ describe('document renderer', () => {
       'src="/resources/550e8400-e29b-41d4-a716-446655440000"',
     )
   })
+
+  it('renders font family in text style marks', () => {
+    const html = renderDocument([
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'hola',
+            marks: [
+              { type: 'textStyle', attrs: { fontFamily: 'Arial, sans-serif' } },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('font-family:Arial, sans-serif')
+  })
+
+  it('renders combined color and font family in one span', () => {
+    const html = renderDocument([
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'x',
+            marks: [
+              {
+                type: 'textStyle',
+                attrs: { color: '#ff0000', fontFamily: 'Georgia, serif' },
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('style="color:#ff0000;font-family:Georgia, serif"')
+  })
 })
 
 describe('standalone HTML export', () => {
