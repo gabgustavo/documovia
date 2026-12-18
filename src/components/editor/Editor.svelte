@@ -20,23 +20,33 @@
     type CanonicalNode,
   } from '../../lib/document/canonical'
   import SignaturePad from './SignaturePad.svelte'
+  import TablePicker from './TablePicker.svelte'
   import ToolbarIcon from './ToolbarIcon.svelte'
 
   interface Props {
     publicId: string
     content: CanonicalNode[]
+    title: string
   }
 
-  let { publicId, content }: Props = $props()
+  let { publicId, content, title: initialTitle }: Props = $props()
 
   const SAVE_DELAY_MS = 1_000
+  const TITLE_DELAY_MS = 800
 
   let status: 'saved' | 'pending' | 'saving' | 'error' = $state('saved')
   let showSignature = $state(false)
-  let editor: Editor | undefined
+  let tablePickerOpen = $state(false)
+  let linkOpen = $state(false)
+  let linkValue = $state('')
+  let activeTable = $state(false)
+  let title = $state(initialTitle)
+  let editor: Editor | undefined = $state(undefined)
   let element: HTMLDivElement | undefined
+  let titleEl: HTMLInputElement | undefined
   let fileInput: HTMLInputElement | undefined
   let saveTimer: ReturnType<typeof setTimeout> | undefined
+  let titleTimer: ReturnType<typeof setTimeout> | undefined
 
   onMount(() => {
     if (!element) return
@@ -56,9 +66,17 @@
         TableCell,
       ],
       content: { type: 'doc', content },
-      onUpdate: () => scheduleSave(),
+      onUpdate: () => {
+        scheduleSave()
+        syncTableState()
+      },
+      onSelectionUpdate: () => syncTableState(),
     })
   })
+
+  function syncTableState() {
+    activeTable = editor?.isActive('table') ?? false
+  }
 
   function scheduleSave() {
     status = 'pending'
@@ -76,8 +94,23 @@
       formatVersion: CURRENT_FORMAT_VERSION,
       content: current.getJSON().content as CanonicalNode[],
     })
-    const { error } = await actions.documents.save({ publicId, content: payload })
+    const { data, error } = await actions.documents.save({ publicId, content: payload })
     status = error ? 'error' : 'saved'
+    // Reflect an auto-derived title unless the user is typing in the field.
+    if (data?.title && data.title !== title && document.activeElement !== titleEl) {
+      title = data.title
+    }
+  }
+
+  function onTitleInput() {
+    if (titleTimer) clearTimeout(titleTimer)
+    titleTimer = setTimeout(() => void saveTitle(), TITLE_DELAY_MS)
+  }
+
+  async function saveTitle() {
+    const trimmed = title.trim()
+    const { error } = await actions.documents.rename({ publicId, title: trimmed })
+    if (error) status = 'error'
   }
 
   function statusLabel(): string {
@@ -95,20 +128,76 @@
     else editor.chain().focus().toggleHeading({ level: Number(value) }).run()
   }
 
-  function setLink() {
-    if (!editor) return
-    const url = window.prompt('URL del enlace', 'https://')
-    if (url === null) return
-    if (url.trim() === '') {
-      editor.chain().focus().unsetLink().run()
-      return
-    }
-    editor.chain().focus().setLink({ href: url.trim() }).run()
+  function openLinkEditor() {
+    const url = editor?.getAttributes('link').href as string | undefined
+    linkValue = typeof url === 'string' ? url : ''
+    linkOpen = true
+  }
+
+  function applyLink() {
+    const url = linkValue.trim()
+    if (url) editor?.chain().focus().setLink({ href: url }).run()
+    else editor?.chain().focus().unsetLink().run()
+    linkOpen = false
+    linkValue = ''
+  }
+
+  function removeLink() {
+    editor?.chain().focus().unsetLink().run()
+    linkOpen = false
+    linkValue = ''
   }
 
   function setTextColor(event: Event) {
     const input = event.currentTarget as HTMLInputElement
     editor?.chain().focus().setColor(input.value).run()
+  }
+
+  function insertTableAt(rows: number, cols: number) {
+    tablePickerOpen = false
+    editor?.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run()
+    scheduleSave()
+  }
+
+  function addRowAbove() {
+    editor?.chain().focus().addRowBefore().run()
+  }
+
+  function addRowBelow() {
+    editor?.chain().focus().addRowAfter().run()
+  }
+
+  function removeRow() {
+    editor?.chain().focus().deleteRow().run()
+  }
+
+  function addColumnLeft() {
+    editor?.chain().focus().addColumnBefore().run()
+  }
+
+  function addColumnRight() {
+    editor?.chain().focus().addColumnAfter().run()
+  }
+
+  function removeColumn() {
+    editor?.chain().focus().deleteColumn().run()
+  }
+
+  function mergeCells() {
+    editor?.chain().focus().mergeCells().run()
+  }
+
+  function splitCell() {
+    editor?.chain().focus().splitCell().run()
+  }
+
+  function toggleHeaderRow() {
+    editor?.chain().focus().toggleHeaderRow().run()
+  }
+
+  function removeTable() {
+    editor?.chain().focus().deleteTable().run()
+    scheduleSave()
   }
 
   async function handleImageFile(event: Event) {
@@ -140,12 +229,24 @@
 
   onDestroy(() => {
     if (saveTimer) clearTimeout(saveTimer)
+    if (titleTimer) clearTimeout(titleTimer)
     editor?.destroy()
   })
 </script>
 
 <div class="editor" data-status={status}>
-  <div class="toolbar" role="toolbar" aria-label="Formato">
+  <input
+    class="title-input"
+    bind:value={title}
+    bind:this={titleEl}
+    oninput={onTitleInput}
+    placeholder="Documento sin título"
+    aria-label="Nombre del documento"
+    maxlength="200"
+  />
+
+  <div class="toolbar-stack">
+    <div class="toolbar" role="toolbar" aria-label="Formato">
     <div class="group">
       <button type="button" class="tool" aria-label="Deshacer" title="Deshacer" disabled={!editor} onclick={() => editor?.chain().focus().undo().run()}>
         <ToolbarIcon name="undo" />
@@ -198,9 +299,16 @@
       <button type="button" class="tool" aria-label="Separador" title="Separador" disabled={!editor} onclick={() => editor?.chain().focus().setHorizontalRule().run()}>
         <ToolbarIcon name="hr" />
       </button>
-      <button type="button" class="tool" aria-label="Tabla" title="Tabla" disabled={!editor} onclick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
-        <span class="glyph">⊞</span>
-      </button>
+      <div class="table-wrap">
+        <button type="button" class="tool" aria-label="Tabla" title="Tabla" disabled={!editor} onclick={() => (tablePickerOpen = !tablePickerOpen)}>
+          <span class="glyph">⊞</span>
+        </button>
+        {#if tablePickerOpen}
+          <div class="table-picker-pop">
+            <TablePicker onselect={insertTableAt} />
+          </div>
+        {/if}
+      </div>
     </div>
 
     <div class="group">
@@ -219,9 +327,18 @@
     </div>
 
     <div class="group">
-      <button type="button" class="tool" aria-label="Enlace" title="Enlace" disabled={!editor} onclick={setLink}>
-        <ToolbarIcon name="link" />
-      </button>
+      <div class="link-wrap">
+        <button type="button" class="tool" aria-label="Enlace" title="Enlace" disabled={!editor} onclick={openLinkEditor}>
+          <ToolbarIcon name="link" />
+        </button>
+        {#if linkOpen}
+          <div class="link-pop">
+            <input class="input" bind:value={linkValue} placeholder="https://ejemplo.com" aria-label="URL del enlace" />
+            <button class="btn btn-primary" type="button" onclick={applyLink}>Aplicar</button>
+            <button class="btn btn-ghost" type="button" onclick={removeLink}>Quitar</button>
+          </div>
+        {/if}
+      </div>
       <label class="tool color" title="Color de texto">
         <span class="glyph color-label">A<span class="bar"></span></span>
         <input type="color" value="#0f172a" onchange={setTextColor} aria-label="Color de texto" />
@@ -235,11 +352,30 @@
       </button>
     </div>
 
-    <div class="group">
-      <button type="button" class="tool" aria-label="Limpiar formato" title="Limpiar formato" disabled={!editor} onclick={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()}>
-        <span class="glyph clear">Aa</span>
-      </button>
+      <div class="group">
+        <button type="button" class="tool" aria-label="Limpiar formato" title="Limpiar formato" disabled={!editor} onclick={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()}>
+          <span class="glyph clear">Aa</span>
+        </button>
+      </div>
     </div>
+
+    {#if activeTable}
+      <div class="table-toolbar" role="toolbar" aria-label="Editar tabla">
+        <button class="table-btn" type="button" onclick={addRowAbove}>Fila arriba</button>
+        <button class="table-btn" type="button" onclick={addRowBelow}>Fila abajo</button>
+        <button class="table-btn" type="button" onclick={removeRow}>Eliminar fila</button>
+        <span class="table-sep"></span>
+        <button class="table-btn" type="button" onclick={addColumnLeft}>Columna izq.</button>
+        <button class="table-btn" type="button" onclick={addColumnRight}>Columna der.</button>
+        <button class="table-btn" type="button" onclick={removeColumn}>Eliminar columna</button>
+        <span class="table-sep"></span>
+        <button class="table-btn" type="button" onclick={mergeCells}>Combinar</button>
+        <button class="table-btn" type="button" onclick={splitCell}>Dividir</button>
+        <button class="table-btn" type="button" onclick={toggleHeaderRow}>Encabezado</button>
+        <span class="table-sep"></span>
+        <button class="table-btn danger" type="button" onclick={removeTable}>Eliminar tabla</button>
+      </div>
+    {/if}
   </div>
 
   <div class="content" bind:this={element} aria-label="Contenido del documento"></div>
@@ -265,6 +401,35 @@
     gap: var(--space-4);
   }
 
+  .title-input {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 1.75rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .title-input::placeholder {
+    color: var(--color-text-subtle);
+  }
+
+  .title-input:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .toolbar-stack {
+    position: sticky;
+    top: var(--space-2);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -274,6 +439,74 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table-btn {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .table-btn:hover {
+    background: var(--color-surface-muted);
+  }
+
+  .table-btn.danger {
+    color: var(--color-danger);
+  }
+
+  .table-sep {
+    width: 1px;
+    height: 1rem;
+    background: var(--color-border);
+    margin-inline: var(--space-1);
+  }
+
+  .table-wrap,
+  .link-wrap {
+    position: relative;
+    display: flex;
+  }
+
+  .table-picker-pop,
+  .link-pop {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 40;
+    margin-top: var(--space-1);
+  }
+
+  .link-pop {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .link-pop .input {
+    width: 14rem;
   }
 
   .group {

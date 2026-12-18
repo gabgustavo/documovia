@@ -54,8 +54,12 @@ try {
       </svg>
       Documentos
     </a>
-    <h1 class="doc-title">{title}</h1>
-    <Editor client:only="svelte" publicId={publicId} content={content} />
+    <Editor
+      client:only="svelte"
+      publicId={publicId}
+      content={content}
+      title={title}
+    />
   </main>
 </Layout>
 
@@ -79,10 +83,5 @@ try {
   .back:hover {
     color: var(--color-primary);
     text-decoration: none;
-  }
-
-  .doc-title {
-    margin: 0 0 var(--space-5);
-    font-size: 1.75rem;
   }
 </style>
