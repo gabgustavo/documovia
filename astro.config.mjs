@@ -65,5 +65,22 @@ export default defineConfig({
   ],
   security: {
     checkOrigin: true,
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "form-action 'self'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "manifest-src 'self'",
+        "worker-src 'self'",
+      ],
+      // Tiptap resizable tables apply dynamic inline `style` attributes.
+      styleDirective: {
+        resources: ["'self'", "'unsafe-inline'"],
+      },
+    },
   },
 })

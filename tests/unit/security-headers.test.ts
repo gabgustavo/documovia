@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  applySecurityHeaders,
-  CONTENT_SECURITY_POLICY,
-} from '../../src/lib/security-headers'
+import { applySecurityHeaders } from '../../src/lib/security-headers'
 
 describe('security headers', () => {
   it('applies baseline security headers', () => {
@@ -12,38 +9,9 @@ describe('security headers', () => {
     expect(response.headers.get('referrer-policy')).toBe(
       'strict-origin-when-cross-origin',
     )
-  })
-
-  it('adds a strict CSP only in production', () => {
-    const previous = process.env.NODE_ENV
-    try {
-      process.env.NODE_ENV = 'production'
-      const response = applySecurityHeaders(new Response('ok'))
-      const csp = response.headers.get('content-security-policy')
-      expect(csp).toContain("script-src 'self'")
-      expect(csp).toContain("style-src 'self'")
-      expect(csp).toContain("font-src 'self' data:")
-    } finally {
-      process.env.NODE_ENV = previous
-    }
-  })
-
-  it('omits CSP outside production', () => {
-    const previous = process.env.NODE_ENV
-    try {
-      process.env.NODE_ENV = 'test'
-      expect(
-        applySecurityHeaders(new Response('ok')).headers.has(
-          'content-security-policy',
-        ),
-      ).toBe(false)
-    } finally {
-      process.env.NODE_ENV = previous
-    }
-  })
-
-  it('documents the off-inline font allowance', () => {
-    expect(CONTENT_SECURITY_POLICY).toContain('font-src')
+    expect(response.headers.get('permissions-policy')).toBe(
+      'camera=(), microphone=(), geolocation=()',
+    )
   })
 
   it('preserves set-cookie headers', () => {
