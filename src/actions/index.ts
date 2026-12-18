@@ -32,9 +32,8 @@ function requireUserId(user: { id: string } | null): string {
 export const server = {
   documents: {
     create: defineAction({
-      accept: 'form',
       input: z.object({
-        title: z.string().trim().max(200).nullable().optional(),
+        title: z.string().trim().max(200).optional(),
       }),
       handler: async (input, context) => {
         const userId = requireUserId(context.locals.user)
@@ -51,7 +50,6 @@ export const server = {
     }),
 
     rename: defineAction({
-      accept: 'form',
       input: z.object({ publicId, title }),
       handler: async (input, context) => {
         const userId = requireUserId(context.locals.user)
@@ -65,7 +63,6 @@ export const server = {
     }),
 
     duplicate: defineAction({
-      accept: 'form',
       input: z.object({ publicId }),
       handler: async (input, context) => {
         const userId = requireUserId(context.locals.user)
@@ -82,7 +79,6 @@ export const server = {
     }),
 
     remove: defineAction({
-      accept: 'form',
       input: z.object({ publicId }),
       handler: async (input, context) => {
         const userId = requireUserId(context.locals.user)
