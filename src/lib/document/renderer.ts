@@ -88,6 +88,15 @@ function blockStyle(node: CanonicalNode): string {
   return styles.length ? ` style="${styles.join(';')}"` : ''
 }
 
+function cellSpan(node: CanonicalNode): string {
+  const colspan = Number(node.attrs?.colspan)
+  const rowspan = Number(node.attrs?.rowspan)
+  let attrs = ''
+  if (Number.isFinite(colspan) && colspan > 1) attrs += ` colspan="${colspan}"`
+  if (Number.isFinite(rowspan) && rowspan > 1) attrs += ` rowspan="${rowspan}"`
+  return attrs
+}
+
 function renderNode(node: CanonicalNode, opts: RenderOptions): string {
   switch (node.type) {
     case 'text':
@@ -117,9 +126,9 @@ function renderNode(node: CanonicalNode, opts: RenderOptions): string {
     case 'tableRow':
       return `<tr>${renderChildren(node, opts)}</tr>`
     case 'tableHeader':
-      return `<th>${renderChildren(node, opts)}</th>`
+      return `<th${cellSpan(node)}>${renderChildren(node, opts)}</th>`
     case 'tableCell':
-      return `<td>${renderChildren(node, opts)}</td>`
+      return `<td${cellSpan(node)}>${renderChildren(node, opts)}</td>`
     case 'image':
     case 'signature': {
       const src = String(node.attrs?.src ?? '')

@@ -110,6 +110,53 @@ describe('document renderer', () => {
     expect(html).toContain('</table></div>')
   })
 
+  it('renders colspan and rowspan on table cells', () => {
+    const html = renderDocument([
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'tableRow',
+            content: [
+              {
+                type: 'tableHeader',
+                attrs: { colspan: 2, rowspan: 3 },
+                content: [
+                  { type: 'paragraph', content: [{ type: 'text', text: 'A' }] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('<th colspan="2" rowspan="3">')
+  })
+
+  it('omits colspan and rowspan when they are 1', () => {
+    const html = renderDocument([
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'tableRow',
+            content: [
+              {
+                type: 'tableCell',
+                attrs: { colspan: 1, rowspan: 1 },
+                content: [
+                  { type: 'paragraph', content: [{ type: 'text', text: 'x' }] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('<td>')
+    expect(html).not.toContain('colspan')
+  })
+
   it('renders resized image width as inline style', () => {
     const html = renderDocument([
       {

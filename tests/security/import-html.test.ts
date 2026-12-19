@@ -118,4 +118,23 @@ describe('ImportHtmlService', () => {
     const content = parseCanonicalDocument(raw).content
     expect(content[0]?.type).toBe('heading')
   })
+
+  it('preserves colspan and rowspan when importing tables', async () => {
+    const html =
+      '<table><tr><th colspan="2">A</th><td rowspan="2">B</td></tr>' +
+      '<tr><td>C</td><td>D</td></tr></table>'
+
+    const { document } = await importService.importHtml(
+      'owner',
+      html,
+      'tabla.html',
+    )
+    const content = parseCanonicalDocument(document.contentJson).content
+    const table = content[0]!
+    expect(table.type).toBe('table')
+
+    const firstRow = table.content![0]!
+    expect(firstRow.content![0]!.attrs?.colspan).toBe(2)
+    expect(firstRow.content![1]!.attrs?.rowspan).toBe(2)
+  })
 })

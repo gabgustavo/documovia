@@ -133,9 +133,15 @@ function mapBlocks(container: Element): CanonicalNode[] {
         type: 'tableRow' as const,
         content: Array.from(tr.children).map((cell) => {
           const isHeader = cell.tagName.toLowerCase() === 'th'
+          const colspan = Number(cell.getAttribute('colspan'))
+          const rowspan = Number(cell.getAttribute('rowspan'))
+          const attrs: Record<string, number> = {}
+          if (Number.isFinite(colspan) && colspan > 1) attrs.colspan = colspan
+          if (Number.isFinite(rowspan) && rowspan > 1) attrs.rowspan = rowspan
           return {
             type: (isHeader ? 'tableHeader' : 'tableCell') as
               'tableHeader' | 'tableCell',
+            attrs: Object.keys(attrs).length ? attrs : undefined,
             content: [{ type: 'paragraph' as const, content: mapInline(cell) }],
           }
         }),
