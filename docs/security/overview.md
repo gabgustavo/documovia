@@ -1,6 +1,6 @@
 # Visión general de la seguridad
 
-> **Estado del proyecto:** las medidas están **diseñadas y aprobadas**, pero **no implementadas**. No hay código de aplicación en esta entrega.
+> **Estado del proyecto:** las medidas están **implementadas** y cubiertas por pruebas de seguridad (`tests/security/`). La edición offline (ADR-006) está aplazada por complejidad y no bloquea el MVP en línea.
 
 La seguridad se aplica desde el diseño, con las recomendaciones vigentes de OWASP como referencia. Los documentos son **privados por defecto**. La posesión de un UUID **no constituye autorización**.
 
@@ -57,7 +57,7 @@ Ante un recurso inexistente o no accesible se devuelve **HTTP 404**, evitando re
 ## Caché y privacidad local
 
 - El service worker precachea solo el **shell** de la aplicación (ADR-005). **Nunca** cachea documentos privados ni respuestas autenticadas.
-- Los borradores offline residen en **IndexedDB particionados por cuenta** y se limpian al cerrar sesión (ADR-006).
+- La edición offline con IndexedDB (ADR-006) está **aplazada** por complejidad; cuando se implemente, los borradores se particionarán por cuenta y se limpiarán al cerrar sesión.
 - IndexedDB no se presenta al usuario como almacenamiento seguro.
 
 ## Cabeceras y configuración
