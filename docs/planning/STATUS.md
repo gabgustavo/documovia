@@ -59,12 +59,12 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Último commit
 
-- `a670265` — `docs: update testing strategy and architecture overview to reflect implemented state` (HEAD).
-- Fase 6 en curso: **imagen Docker validada** (build multi-etapa y arranque del contenedor con health check, migraciones y registro), **backup validado** (instantánea SQLite + recursos, integridad `ok`, restauración documentada) y **documentación actualizada** (README, despliegue, base de datos, seguridad, arquitectura y pruebas). 60 tests y validaciones locales en verde.
+- `948dc3f` — `test(a11y): add axe-core checks and fix contrast and link distinction` (HEAD).
+- Fase 6 en curso: **imagen Docker validada**, **backup validado** (restauración documentada), **documentación actualizada**, **pruebas E2E con Playwright** (registro, login, creación de documento, redirección) y **pruebas de accesibilidad con axe-core** (login, registro, inicio) incorporadas al pipeline de CI. 60 tests unitarios + 6 tests E2E en verde.
 
 ## Próximos pasos
 
-1. Fase 6: incorporar pruebas E2E (Playwright) y de accesibilidad (axe-core), y validar el pipeline de GitHub Actions al publicar el repositorio.
+1. Fase 6: validar el pipeline de GitHub Actions al publicar el repositorio (no ejecutable localmente).
 2. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
 3. Confirmar el alcance offline aprobado (edición offline / sincronización) o aplazarlo con justificación.
 

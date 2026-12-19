@@ -164,7 +164,7 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - Backups restaurados y verificados.
 - Documentación completa, commits coherentes y `main` estable.
 
-**Estado:** en curso. Imagen Docker validada (build multi-etapa y arranque del contenedor con health check, migraciones y registro), backup validado (instantánea SQLite + recursos, integridad `ok`, restauración documentada) y documentación actualizada (README, despliegue, base de datos, seguridad, arquitectura y pruebas). Quedan pendientes las pruebas E2E (Playwright), las de accesibilidad (axe-core) y la validación del pipeline de GitHub Actions al publicar el repositorio.
+**Estado:** en curso. Imagen Docker validada (build multi-etapa y arranque del contenedor con health check, migraciones y registro), backup validado (instantánea SQLite + recursos, integridad `ok`, restauración documentada), documentación actualizada (README, despliegue, base de datos, seguridad, arquitectura y pruebas), pruebas E2E con Playwright (registro, login, creación de documento, redirección) y pruebas de accesibilidad con axe-core (login, registro, inicio) incorporadas al pipeline de CI. Queda pendiente la validación del pipeline de GitHub Actions al publicar el repositorio.
 
 ---
 
