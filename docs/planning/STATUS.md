@@ -38,7 +38,7 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 | 3 — Editor enriquecido            | Completada |
 | 4 — Importación y exportación     | Completada |
 | 5 — Visualizador y PWA            | Completada |
-| 6 — Calidad y publicación         | Pendiente  |
+| 6 — Calidad y publicación         | En curso   |
 
 Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP extremo a extremo (falta de credenciales externas) y edición offline (F1-11, aplazada por complejidad; no bloquea el MVP en línea). Ver `TASKS.md`.
 
@@ -50,7 +50,7 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Riesgos
 
-- La imagen Docker (Node 26) y el CI no se han ejecutado aún end-to-end; deben validarse con `docker build` y el pipeline de GitHub.
+- La imagen Docker se ha validado end-to-end (`docker build` y arranque del contenedor con health check, migraciones y registro de usuario). El pipeline de GitHub Actions está configurado pero no se ha ejecutado en GitHub; debe validarse al publicar el repositorio.
 - La edición offline (F1-11) sigue pendiente; IndexedDB no es almacenamiento seguro y exigirá particionamiento por cuenta y limpieza al logout cuando se implemente.
 - El PDF se genera con Playwright/Chromium: consume memoria; se ha acotado con un límite de concurrencia (2) y timeouts, pero deben dimensionarse los costos operativos para el despliegue.
 - SQLite no admite múltiples instancias escribiendo sobre un sistema de archivos compartido; la escalabilidad horizontal exigirá migrar a PostgreSQL (no en el MVP).
@@ -59,12 +59,12 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Último commit
 
-- `e764233` — `feat(pwa): add custom service worker with offline fallback` (HEAD).
-- Fase 5 completada: **visualizador de solo lectura** (`/documents/:id/preview`) con flecha de regreso accesible como única navegación, y **PWA instalable** con service worker propio (`buildSW`), precaché del shell y página offline. El service worker se registra, activa y controla la página; la navegación sin conexión muestra la página offline. 60 tests y validaciones locales en verde.
+- `a670265` — `docs: update testing strategy and architecture overview to reflect implemented state` (HEAD).
+- Fase 6 en curso: **imagen Docker validada** (build multi-etapa y arranque del contenedor con health check, migraciones y registro), **backup validado** (instantánea SQLite + recursos, integridad `ok`, restauración documentada) y **documentación actualizada** (README, despliegue, base de datos, seguridad, arquitectura y pruebas). 60 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
-1. Fase 6: auditoría de seguridad/calidad, validación de `docker build` y CI, backups y preparación del repositorio público.
+1. Fase 6: incorporar pruebas E2E (Playwright) y de accesibilidad (axe-core), y validar el pipeline de GitHub Actions al publicar el repositorio.
 2. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
 3. Confirmar el alcance offline aprobado (edición offline / sincronización) o aplazarlo con justificación.
 

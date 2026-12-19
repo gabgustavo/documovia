@@ -12,7 +12,7 @@
 | 3    | Editor enriquecido            | Completada |
 | 4    | Importación y exportación     | Completada |
 | 5    | Visualizador y PWA            | Completada |
-| 6    | Calidad y publicación         | Pendiente  |
+| 6    | Calidad y publicación         | En curso   |
 
 Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operativo, bloqueos y riesgos están en `docs/planning/STATUS.md`.
 
@@ -149,7 +149,7 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 
 ---
 
-## Fase 6 — Calidad y publicación — Pendiente
+## Fase 6 — Calidad y publicación — En curso
 
 **Objetivo:** pruebas integrales, auditoría, optimización, documentación, backups y preparación del repositorio público.
 
@@ -163,6 +163,8 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - Auditoría de seguridad y accesibilidad WCAG 2.2 AA.
 - Backups restaurados y verificados.
 - Documentación completa, commits coherentes y `main` estable.
+
+**Estado:** en curso. Imagen Docker validada (build multi-etapa y arranque del contenedor con health check, migraciones y registro), backup validado (instantánea SQLite + recursos, integridad `ok`, restauración documentada) y documentación actualizada (README, despliegue, base de datos, seguridad, arquitectura y pruebas). Quedan pendientes las pruebas E2E (Playwright), las de accesibilidad (axe-core) y la validación del pipeline de GitHub Actions al publicar el repositorio.
 
 ---
 
