@@ -126,11 +126,16 @@ function renderNode(node: CanonicalNode, opts: RenderOptions): string {
       const resolved = opts.resolveImage ? opts.resolveImage(src) : src
       const alt = escapeAttr(String(node.attrs?.alt ?? ''))
       const width = Number(node.attrs?.width)
-      const size =
-        Number.isFinite(width) && width > 0
-          ? ` style="width:${Math.round(width)}px"`
-          : ''
-      return `<img src="${escapeAttr(resolved)}" alt="${alt}"${size}>`
+      const align = node.attrs?.align
+      const styles: string[] = []
+      if (Number.isFinite(width) && width > 0)
+        styles.push(`width:${Math.round(width)}px`)
+      if (align === 'center')
+        styles.push('display:block', 'margin-left:auto', 'margin-right:auto')
+      else if (align === 'right')
+        styles.push('display:block', 'margin-left:auto')
+      const style = styles.length ? ` style="${styles.join(';')}"` : ''
+      return `<img src="${escapeAttr(resolved)}" alt="${alt}"${style}>`
     }
     case 'shape': {
       const variant = escapeAttr(String(node.attrs?.variant ?? 'rounded'))

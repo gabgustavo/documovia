@@ -127,6 +127,28 @@ describe('document renderer', () => {
     expect(html).not.toContain('style="width')
   })
 
+  it('renders centered image alignment as block margins', () => {
+    const html = renderDocument([
+      {
+        type: 'image',
+        attrs: { src: '/resources/x', alt: '', align: 'center' },
+      },
+    ])
+    expect(html).toContain(
+      'style="display:block;margin-left:auto;margin-right:auto"',
+    )
+  })
+
+  it('renders right image alignment with a left auto margin', () => {
+    const html = renderDocument([
+      {
+        type: 'image',
+        attrs: { src: '/resources/x', alt: '', align: 'right' },
+      },
+    ])
+    expect(html).toContain('style="display:block;margin-left:auto"')
+  })
+
   it('keeps the original src when no resolver is provided', () => {
     const html = renderDocument([sample[4]!])
     expect(html).toContain(

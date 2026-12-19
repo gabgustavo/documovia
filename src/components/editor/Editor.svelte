@@ -3,7 +3,7 @@
   import { Editor } from '@tiptap/core'
   import { Color } from '@tiptap/extension-color'
   import { Highlight } from '@tiptap/extension-highlight'
-  import { Image } from '@tiptap/extension-image'
+  import { ResizableImage } from '../../lib/editor/image'
   import { Link } from '@tiptap/extension-link'
   import { Table } from '@tiptap/extension-table'
   import { TableCell } from '@tiptap/extension-table-cell'
@@ -151,7 +151,7 @@
         Color,
         Highlight.configure({ multicolor: true }),
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
-        Image.configure({
+        ResizableImage.configure({
           allowBase64: true,
           resize: {
             enabled: true,
@@ -367,6 +367,16 @@
     editor?.chain().focus().setColor(input.value).run()
   }
 
+  function setAlign(align: 'left' | 'center' | 'right' | 'justify') {
+    if (!editor) return
+    if (editor.isActive('image')) {
+      if (align === 'justify') return
+      editor.chain().focus().setImageAlign(align).run()
+    } else {
+      editor.chain().focus().setTextAlign(align).run()
+    }
+  }
+
   function insertTableAt(rows: number, cols: number) {
     tablePickerOpen = false
     editor?.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run()
@@ -565,16 +575,16 @@
     </div>
 
     <div class="group">
-      <button type="button" class="tool" aria-label="Alinear izquierda" title="Alinear izquierda" disabled={!editor} onclick={() => editor?.chain().focus().setTextAlign('left').run()}>
+      <button type="button" class="tool" aria-label="Alinear izquierda" title="Alinear izquierda" disabled={!editor} onclick={() => setAlign('left')}>
         <ToolbarIcon name="alignLeft" />
       </button>
-      <button type="button" class="tool" aria-label="Centrar" title="Centrar" disabled={!editor} onclick={() => editor?.chain().focus().setTextAlign('center').run()}>
+      <button type="button" class="tool" aria-label="Centrar" title="Centrar" disabled={!editor} onclick={() => setAlign('center')}>
         <ToolbarIcon name="alignCenter" />
       </button>
-      <button type="button" class="tool" aria-label="Alinear derecha" title="Alinear derecha" disabled={!editor} onclick={() => editor?.chain().focus().setTextAlign('right').run()}>
+      <button type="button" class="tool" aria-label="Alinear derecha" title="Alinear derecha" disabled={!editor} onclick={() => setAlign('right')}>
         <ToolbarIcon name="alignRight" />
       </button>
-      <button type="button" class="tool" aria-label="Justificar" title="Justificar" disabled={!editor} onclick={() => editor?.chain().focus().setTextAlign('justify').run()}>
+      <button type="button" class="tool" aria-label="Justificar" title="Justificar" disabled={!editor} onclick={() => setAlign('justify')}>
         <ToolbarIcon name="alignJustify" />
       </button>
     </div>
@@ -1021,6 +1031,14 @@
 
   .content :global([data-resize-container]) {
     max-width: 100%;
+  }
+
+  .content :global([data-resize-container]:has(img[data-align='center'])) {
+    justify-content: center;
+  }
+
+  .content :global([data-resize-container]:has(img[data-align='right'])) {
+    justify-content: flex-end;
   }
 
   .content :global([data-resize-handle]) {
