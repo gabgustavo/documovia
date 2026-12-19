@@ -51,7 +51,7 @@ La infraestructura implementa interfaces definidas en el dominio (repositorios, 
 | Servicio de autorización  | Verificación de propiedad antes de cualquier operación privada                    | ADR-003, ADR-004 |
 | Exportadores              | HTML autónomo y PDF con contexto sin JS/red                                       | ADR-007          |
 | Importador                | Saneamiento y reconstrucción del JSON canónico                                    | ADR-007          |
-| Capa offline              | Borradores IndexedDB por cuenta y resolución por duplicado (aplazado)            | ADR-006          |
+| Capa offline              | Borradores IndexedDB por cuenta y resolución por duplicado (aplazado)             | ADR-006          |
 | PWA                       | Manifest, service worker y caché del shell                                        | ADR-005          |
 
 Estructura de directorios implementada:

@@ -67,11 +67,11 @@ Imágenes, firmas y miniaturas. El contenido se almacena de forma eficiente y se
 
 Tabla de control de migraciones versionadas gestionada por Drizzle Kit.
 
-| Columna      | Tipo      | Descripción                        |
-| ------------ | --------- | ---------------------------------- |
-| `id`         | `INTEGER` | Clave interna                      |
-| `version`    | `TEXT`    | Versión de la migración (única)    |
-| `applied_at` | `TEXT`    | Fecha de aplicación en UTC         |
+| Columna      | Tipo      | Descripción                     |
+| ------------ | --------- | ------------------------------- |
+| `id`         | `INTEGER` | Clave interna                   |
+| `version`    | `TEXT`    | Versión de la migración (única) |
+| `applied_at` | `TEXT`    | Fecha de aplicación en UTC      |
 
 ## Índices
 
