@@ -134,6 +134,7 @@ const hasDocs = documents.length > 0
             name="q"
             value={q}
             placeholder="Buscar documentos…"
+            autocomplete="off"
           />
           <label class="visually-hidden" for="sort">
             Ordenar documentos
@@ -252,6 +253,27 @@ const hasDocs = documents.length > 0
                       aria-label={`Seleccionar ${document.title}`}
                     />
                     <div class="row-actions">
+                      <a
+                        class="btn btn-ghost btn-icon"
+                        href={`/documents/${document.publicId}/preview`}
+                        aria-label={`Previsualizar ${document.title}`}
+                        title="Previsualizar"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </a>
                       <button
                         class="btn btn-ghost btn-icon"
                         type="button"
@@ -443,6 +465,27 @@ const hasDocs = documents.length > 0
                     </time>
                   </td>
                   <td class="row-actions">
+                    <a
+                      class="btn btn-ghost btn-icon"
+                      href={`/documents/${document.publicId}/preview`}
+                      aria-label={`Previsualizar ${document.title}`}
+                      title="Previsualizar"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </a>
                     <button
                       class="btn btn-ghost btn-icon"
                       type="button"

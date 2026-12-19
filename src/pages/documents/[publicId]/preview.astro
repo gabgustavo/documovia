@@ -1,0 +1,95 @@
+---
+import Layout from '../../../layouts/Layout.astro'
+import { getDocumentService } from '../../../lib/container'
+import { parseCanonicalDocument } from '../../../lib/document/canonical'
+import { renderDocument } from '../../../lib/document/renderer'
+import { ResourceNotFoundError } from '../../../domain/errors'
+import '../../../styles/document.css'
+
+if (!Astro.locals.user) {
+  return Astro.redirect('/login')
+}
+
+const publicId = Astro.params.publicId ?? ''
+
+let title = 'Documento'
+let bodyHtml = ''
+
+try {
+  const document = await getDocumentService().getOwned(
+    Astro.locals.user.id,
+    publicId,
+  )
+  title = document.title
+  const content = parseCanonicalDocument(document.contentJson).content
+  bodyHtml = renderDocument(content)
+} catch (error) {
+  if (error instanceof ResourceNotFoundError) {
+    return new Response('Not found', { status: 404 })
+  }
+  throw error
+}
+---
+
+<Layout
+  title={`${title} — Documovia`}
+  description="Vista previa del documento."
+>
+  <div class="preview">
+    <a
+      class="back"
+      href="/documents"
+      aria-label="Volver a documentos"
+      title="Volver a documentos"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </a>
+
+    <article class="document">
+      <h1 class="document-title">{title}</h1>
+      <Fragment set:html={bodyHtml} />
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .preview {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 4rem 1.5rem 6rem;
+  }
+
+  .back {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 12%);
+  }
+
+  .back:hover {
+    color: #2563eb;
+    border-color: #cbd5e1;
+  }
+</style>
