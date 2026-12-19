@@ -12,6 +12,7 @@
   import { TextAlign } from '@tiptap/extension-text-align'
   import {
     FontFamily,
+    FontSize,
     TextStyle,
   } from '@tiptap/extension-text-style'
   import { LineHeight } from '../../lib/editor/line-height'
@@ -51,6 +52,7 @@
   let shapeOpen = $state(false)
   let activeTable = $state(false)
   let blockType = $state('paragraph')
+  let fontSize = $state('')
   let title = $state(initialTitle)
   let editor: Editor | undefined = $state(undefined)
   let element: HTMLDivElement | undefined
@@ -121,6 +123,21 @@
     { label: '2.0', value: '2' },
   ]
 
+  const fontSizes = [
+    { label: '0.75', value: '0.75rem' },
+    { label: '0.875', value: '0.875rem' },
+    { label: '1', value: '1rem' },
+    { label: '1.125', value: '1.125rem' },
+    { label: '1.25', value: '1.25rem' },
+    { label: '1.5', value: '1.5rem' },
+    { label: '1.75', value: '1.75rem' },
+    { label: '2', value: '2rem' },
+    { label: '2.5', value: '2.5rem' },
+    { label: '3', value: '3rem' },
+  ]
+
+  const DEFAULT_FONT_SIZE_REM = 1.0625
+
   onMount(() => {
     if (!element) return
     editor = new Editor({
@@ -129,6 +146,7 @@
         StarterKit,
         TextStyle,
         FontFamily,
+        FontSize,
         LineHeight,
         Color,
         Highlight.configure({ multicolor: true }),
@@ -167,9 +185,11 @@
       onSelectionUpdate: () => {
         syncTableState()
         syncBlockType()
+        syncFontSize()
       },
     })
     syncBlockType()
+    syncFontSize()
   })
 
   function syncTableState() {
@@ -185,6 +205,24 @@
       }
     }
     blockType = 'paragraph'
+  }
+
+  function syncFontSize() {
+    const current = editor?.getAttributes('textStyle').fontSize as
+      | string
+      | undefined
+    fontSize = typeof current === 'string' && current ? current : ''
+  }
+
+  function currentFontSizeRem(): number {
+    const current = editor?.getAttributes('textStyle').fontSize as
+      | string
+      | undefined
+    const parsed =
+      typeof current === 'string' ? Number.parseFloat(current) : Number.NaN
+    return Number.isFinite(parsed) && parsed > 0
+      ? parsed
+      : DEFAULT_FONT_SIZE_REM
   }
 
   function scheduleSave() {
@@ -268,6 +306,40 @@
     if (!editor) return
     if (select.value) editor.chain().focus().setLineHeight(select.value).run()
     else editor.chain().focus().unsetLineHeight().run()
+  }
+
+  function applyFontSize(event: Event) {
+    const select = event.currentTarget as HTMLSelectElement
+    if (!editor) return
+    if (select.value) editor.chain().focus().setFontSize(select.value).run()
+    else editor.chain().focus().unsetFontSize().run()
+    syncFontSize()
+  }
+
+  function decreaseFontSize() {
+    if (!editor) return
+    const current = currentFontSizeRem()
+    const smaller = fontSizes
+      .map((size) => Number.parseFloat(size.value))
+      .filter((value) => value < current)
+      .sort((a, b) => b - a)[0]
+    if (smaller !== undefined) {
+      editor.chain().focus().setFontSize(`${smaller}rem`).run()
+      syncFontSize()
+    }
+  }
+
+  function increaseFontSize() {
+    if (!editor) return
+    const current = currentFontSizeRem()
+    const larger = fontSizes
+      .map((size) => Number.parseFloat(size.value))
+      .filter((value) => value > current)
+      .sort((a, b) => a - b)[0]
+    if (larger !== undefined) {
+      editor.chain().focus().setFontSize(`${larger}rem`).run()
+      syncFontSize()
+    }
   }
 
   function openLinkEditor() {
@@ -432,6 +504,18 @@
           </optgroup>
         {/each}
       </select>
+      <button type="button" class="tool" aria-label="Reducir tamaño de texto" title="Reducir tamaño" disabled={!editor} onclick={decreaseFontSize}>
+        <span class="glyph">−</span>
+      </button>
+      <select class="fs" aria-label="Tamaño de texto" title="Tamaño de texto" disabled={!editor} bind:value={fontSize} onchange={applyFontSize}>
+        <option value="">Pred.</option>
+        {#each fontSizes as size (size.value)}
+          <option value={size.value}>{size.label}</option>
+        {/each}
+      </select>
+      <button type="button" class="tool" aria-label="Aumentar tamaño de texto" title="Aumentar tamaño" disabled={!editor} onclick={increaseFontSize}>
+        <span class="glyph">+</span>
+      </button>
       <select class="lh" aria-label="Interlineado" title="Interlineado" disabled={!editor} onchange={applyLineHeight}>
         <option value="">Pred.</option>
         {#each lineHeights as item (item.value)}
@@ -825,6 +909,22 @@
   }
 
   .lh:hover:not(:disabled) {
+    border-color: var(--color-border);
+  }
+
+  .fs {
+    height: 1.75rem;
+    max-width: 4.25rem;
+    padding: 0 0.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .fs:hover:not(:disabled) {
     border-color: var(--color-border);
   }
 

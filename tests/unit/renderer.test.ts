@@ -168,6 +168,22 @@ describe('document renderer', () => {
     expect(html).toContain('line-height:1.15')
   })
 
+  it('renders font size in text style marks', () => {
+    const html = renderDocument([
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'x',
+            marks: [{ type: 'textStyle', attrs: { fontSize: '1.25rem' } }],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('font-size:1.25rem')
+  })
+
   it('renders combined color and font family in one span', () => {
     const html = renderDocument([
       {
