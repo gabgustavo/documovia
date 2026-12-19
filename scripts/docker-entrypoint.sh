@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Node 22 ejecuta TypeScript directamente (type stripping habilitado por defecto).
+# Node 26 ejecuta TypeScript directamente (type stripping habilitado por defecto).
 # Las migraciones son idempotentes: se aplican de forma controlada al arrancar.
 node scripts/migrate.ts
 

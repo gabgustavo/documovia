@@ -6,8 +6,8 @@ FROM node:26-bookworm-slim AS base
 
 WORKDIR /app
 
-# pnpm se activa con corepack usando la versión declarada en packageManager.
-RUN corepack enable && corepack prepare pnpm@11.5.2 --activate
+# pnpm se instala globalmente con npm (Node 26 ya no incluye corepack).
+RUN npm install -g pnpm@11.5.2
 
 # ---------------------------------------------------------------------------
 # deps: todas las dependencias (incluye dev) necesarias para compilar Astro.
