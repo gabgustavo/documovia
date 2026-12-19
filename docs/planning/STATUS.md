@@ -1,13 +1,13 @@
 # Estado del proyecto
 
-> **Fecha de la actualización:** 2026-12-18.
+> **Fecha de la actualización:** 2026-12-19.
 > Este archivo contiene solo estado agregado. El detalle de fases está en `ROADMAP.md` y el detalle de tareas de la Fase 1 en `TASKS.md`. Para actualizar el progreso, modifica `TASKS.md`/`ROADMAP.md` y refleja aquí únicamente el resumen, los bloqueos y los riesgos.
 
 ## Fase actual
 
-**Fase 5 — Visualizador y PWA**, en implementación.
+**Fase 6 — Calidad y publicación**, en implementación.
 
-Las Fases 0 a 4 están completadas. La aplicación ya permite autenticarse, administrar documentos privados (tabla/cuadrícula, búsqueda, ordenamiento, eliminación masiva), editar con Tiptap (formatos, tablas, imágenes, firmas manuscritas, formas, título, guardado manual/automático), exportar HTML autónomo, exportar PDF e importar HTML con saneamiento. El **visualizador de solo lectura** (`/documents/:id/preview`) está implementado; la **PWA** está configurada (manifest, iconos, service worker) pero el service worker falla al evaluarse (ver Riesgos).
+Las Fases 0 a 5 están completadas. La aplicación ya permite autenticarse, administrar documentos privados (tabla/cuadrícula, búsqueda, ordenamiento, eliminación masiva), editar con Tiptap (formatos, tablas, imágenes, firmas manuscritas, formas, título, guardado manual/automático), exportar HTML autónomo, exportar PDF e importar HTML con saneamiento. El **visualizador de solo lectura** (`/documents/:id/preview`) y la **PWA instalable** (manifest, iconos, service worker con precaché del shell y página offline) están implementados y verificados.
 
 ## Decisiones aprobadas
 
@@ -37,7 +37,7 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 | 2 — Administrador de documentos   | Completada |
 | 3 — Editor enriquecido            | Completada |
 | 4 — Importación y exportación     | Completada |
-| 5 — Visualizador y PWA            | Pendiente  |
+| 5 — Visualizador y PWA            | Completada |
 | 6 — Calidad y publicación         | Pendiente  |
 
 Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP extremo a extremo (falta de credenciales externas) y edición offline (F1-11, aplazada por complejidad; no bloquea el MVP en línea). Ver `TASKS.md`.
@@ -59,15 +59,14 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Último commit
 
-- `bd8a601` — `feat(export): harden standalone HTML and PDF rendering` (HEAD).
-- Fase 4 completada: **exportación HTML autónoma** (CSS embebido, imágenes/firmas en data URI, CSP vía `meta`, JSON canónico inerte para reimportación), **exportación PDF** (Playwright sin JS/red, A4/Carta, texto seleccionable, concurrencia y timeout acotados) e **importación HTML** (sanitización DOMPurify+jsdom, nuevo UUID/propietario/fechas, ciclo exportar→importar verificado). 42 tests y validaciones locales en verde.
+- `e764233` — `feat(pwa): add custom service worker with offline fallback` (HEAD).
+- Fase 5 completada: **visualizador de solo lectura** (`/documents/:id/preview`) con flecha de regreso accesible como única navegación, y **PWA instalable** con service worker propio (`buildSW`), precaché del shell y página offline. El service worker se registra, activa y controla la página; la navegación sin conexión muestra la página offline. 60 tests y validaciones locales en verde.
 
 ## Próximos pasos
 
-1. Fase 5: visualizador de lectura sin distracciones (`/documents/:id/preview`) con flecha de regreso accesible como única navegación.
-2. Fase 5: confirmar el alcance offline aprobado (edición offline / sincronización) o aplazarlo con justificación.
-3. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
-4. Fase 6: auditoría de seguridad/calidad, validación de `docker build` y CI, backups y preparación del repositorio público.
+1. Fase 6: auditoría de seguridad/calidad, validación de `docker build` y CI, backups y preparación del repositorio público.
+2. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
+3. Confirmar el alcance offline aprobado (edición offline / sincronización) o aplazarlo con justificación.
 
 ## Referencias
 

@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-> Este registro describe el **plan aprobado** y su estado de implementación a 2026-12-18. Las Fases 0 a 4 están implementadas; quedan pendientes el visualizador/PWA y la publicación.
+> Este registro describe el **plan aprobado** y su estado de implementación a 2026-12-19. Las Fases 0 a 5 están implementadas; queda pendiente la publicación (Fase 6).
 
 ## Estado general
 
@@ -11,7 +11,7 @@
 | 2    | Administrador de documentos   | Completada |
 | 3    | Editor enriquecido            | Completada |
 | 4    | Importación y exportación     | Completada |
-| 5    | Visualizador y PWA            | Pendiente  |
+| 5    | Visualizador y PWA            | Completada |
 | 6    | Calidad y publicación         | Pendiente  |
 
 Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operativo, bloqueos y riesgos están en `docs/planning/STATUS.md`.
@@ -129,7 +129,7 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 
 ---
 
-## Fase 5 — Visualizador y PWA — Pendiente
+## Fase 5 — Visualizador y PWA — Completada
 
 **Objetivo:** lectura sin distracciones, temas y PWA instalable.
 
@@ -144,6 +144,8 @@ Los pormenores de la Fase 1 están en `docs/planning/TASKS.md`. El estado operat
 - Modos claro, oscuro y automático con preferencia persistente; el tema no altera el contenido.
 - PWA instalable con manifest, iconos derivados del original y service worker.
 - Sin caché de documentos privados ni respuestas autenticadas.
+
+**Estado:** completada. Visualizador de solo lectura (`/documents/:id/preview`) con flecha de regreso accesible como única navegación, y PWA instalable con service worker propio (`buildSW`), precaché del shell y página offline. El service worker se registra, activa y controla la página; la navegación sin conexión muestra la página offline. No se cachean documentos privados ni respuestas autenticadas.
 
 ---
 
