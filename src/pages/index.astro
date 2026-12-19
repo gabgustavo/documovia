@@ -3,21 +3,19 @@ import Layout from '../layouts/Layout.astro'
 ---
 
 <Layout title="Documovia — Documentos sin límites">
-  <section aria-labelledby="hero-title">
+  <section class="hero" aria-labelledby="hero-title">
     <img
+      class="hero-logo"
       src="/brand/logo.png"
       alt="Documovia"
       width="462"
       height="161"
-      style="max-width: 100%; height: auto; display: block; margin: 4rem auto 2rem;"
     />
-    <h1 id="hero-title" style="text-align: center;">
-      Documentos sin límites
-    </h1>
-    <p style="max-width: 60ch; margin-inline: auto; text-align: center;">
+    <h1 id="hero-title">Documentos sin límites</h1>
+    <p class="hero-subtitle">
       Crea, edita y comparte documentos que se adaptan a cualquier pantalla.
     </p>
-    <div style="text-align: center; margin-top: 2rem;">
+    <div class="hero-actions">
       <a class="btn btn-primary" href="/documents">
         Ir a mis documentos
       </a>
