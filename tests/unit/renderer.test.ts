@@ -157,6 +157,38 @@ describe('document renderer', () => {
     expect(html).not.toContain('colspan')
   })
 
+  it('renders column widths as a colgroup', () => {
+    const html = renderDocument([
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'tableRow',
+            content: [
+              {
+                type: 'tableCell',
+                attrs: { colwidth: [200] },
+                content: [
+                  { type: 'paragraph', content: [{ type: 'text', text: 'A' }] },
+                ],
+              },
+              {
+                type: 'tableCell',
+                attrs: { colwidth: [100] },
+                content: [
+                  { type: 'paragraph', content: [{ type: 'text', text: 'B' }] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain(
+      '<colgroup><col style="width:200px"><col style="width:100px"></colgroup>',
+    )
+  })
+
   it('renders resized image width as inline style', () => {
     const html = renderDocument([
       {

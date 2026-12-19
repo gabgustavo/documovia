@@ -5,9 +5,9 @@
 
 ## Fase actual
 
-**Fase 5 — Visualizador y PWA**, pendiente de inicio.
+**Fase 5 — Visualizador y PWA**, en implementación.
 
-Las Fases 0 a 4 están completadas. La aplicación ya permite autenticarse, administrar documentos privados (tabla/cuadrícula, búsqueda, ordenamiento, eliminación masiva), editar con Tiptap (formatos, tablas, imágenes, firmas manuscritas, formas, título, guardado manual/automático) y exportar HTML autónomo, exportar PDF e importar HTML con saneamiento.
+Las Fases 0 a 4 están completadas. La aplicación ya permite autenticarse, administrar documentos privados (tabla/cuadrícula, búsqueda, ordenamiento, eliminación masiva), editar con Tiptap (formatos, tablas, imágenes, firmas manuscritas, formas, título, guardado manual/automático), exportar HTML autónomo, exportar PDF e importar HTML con saneamiento. El **visualizador de solo lectura** (`/documents/:id/preview`) está implementado; la **PWA** está configurada (manifest, iconos, service worker) pero el service worker falla al evaluarse (ver Riesgos).
 
 ## Decisiones aprobadas
 

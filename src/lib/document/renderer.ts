@@ -97,6 +97,27 @@ function cellSpan(node: CanonicalNode): string {
   return attrs
 }
 
+function tableColgroup(node: CanonicalNode): string {
+  const firstRow = node.content?.[0]
+  if (!firstRow) return ''
+  const cols: string[] = []
+  let hasWidth = false
+  for (const cell of firstRow.content ?? []) {
+    const colspan = Math.max(1, Number(cell.attrs?.colspan) || 1)
+    const colwidth = cell.attrs?.colwidth
+    for (let i = 0; i < colspan; i += 1) {
+      const width = Array.isArray(colwidth) ? Number(colwidth[i]) : Number.NaN
+      if (Number.isFinite(width) && width > 0) {
+        cols.push(`<col style="width:${Math.round(width)}px">`)
+        hasWidth = true
+      } else {
+        cols.push('<col>')
+      }
+    }
+  }
+  return hasWidth ? `<colgroup>${cols.join('')}</colgroup>` : ''
+}
+
 function renderNode(node: CanonicalNode, opts: RenderOptions): string {
   switch (node.type) {
     case 'text':
@@ -122,7 +143,7 @@ function renderNode(node: CanonicalNode, opts: RenderOptions): string {
     case 'horizontalRule':
       return '<hr>'
     case 'table':
-      return `<div class="table-scroll"><table>${renderChildren(node, opts)}</table></div>`
+      return `<div class="table-scroll"><table>${tableColgroup(node)}${renderChildren(node, opts)}</table></div>`
     case 'tableRow':
       return `<tr>${renderChildren(node, opts)}</tr>`
     case 'tableHeader':
