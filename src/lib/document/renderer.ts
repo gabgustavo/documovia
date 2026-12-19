@@ -113,7 +113,7 @@ function renderNode(node: CanonicalNode, opts: RenderOptions): string {
     case 'horizontalRule':
       return '<hr>'
     case 'table':
-      return `<table>${renderChildren(node, opts)}</table>`
+      return `<div class="table-scroll"><table>${renderChildren(node, opts)}</table></div>`
     case 'tableRow':
       return `<tr>${renderChildren(node, opts)}</tr>`
     case 'tableHeader':

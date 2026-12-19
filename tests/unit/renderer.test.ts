@@ -84,6 +84,32 @@ describe('document renderer', () => {
     expect(html).toContain('data-variant="circle"')
   })
 
+  it('wraps tables in a scrollable container', () => {
+    const html = renderDocument([
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'tableRow',
+            content: [
+              {
+                type: 'tableCell',
+                content: [
+                  {
+                    type: 'paragraph',
+                    content: [{ type: 'text', text: 'celda' }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(html).toContain('<div class="table-scroll"><table>')
+    expect(html).toContain('</table></div>')
+  })
+
   it('renders resized image width as inline style', () => {
     const html = renderDocument([
       {

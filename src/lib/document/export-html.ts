@@ -12,8 +12,9 @@ body { margin: 0; background: #f8fafc; color: var(--ink); font-family: Georgia, 
 .document { max-width: 52rem; margin: 0 auto; padding: 3rem 1.5rem; font-size: 1.0625rem; overflow-wrap: break-word; }
 .document .document-title { margin: 0 0 1.75rem; line-height: 1.2; font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
 .document h1, .document h2, .document h3, .document h4, .document h5, .document h6 { line-height: 1.25; margin: 1.5em 0 0.5em; }
-.document p, .document ul, .document ol, .document blockquote, .document table, .document pre, .document hr, .document [data-shape] { margin-block: 0.9em; }
+.document p, .document ul, .document ol, .document blockquote, .document pre, .document hr, .document [data-shape] { margin-block: 0.9em; }
 .document img { max-width: 100%; height: auto; }
+.document .table-scroll { margin-block: 0.9em; overflow-x: auto; max-width: 100%; }
 .document table { border-collapse: collapse; width: 100%; }
 .document th, .document td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
 .document th { background: #f1f5f9; font-weight: 700; }
