@@ -14,6 +14,18 @@ export default defineConfig([
       '**/*.svelte',
     ],
   },
+  {
+    files: ['src/sw.js'],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        Promise: 'readonly',
+      },
+    },
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
 ])

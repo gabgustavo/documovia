@@ -17,6 +17,7 @@ export default defineConfig({
     svelte(),
     AstroPWAIntegration({
       registerType: 'autoUpdate',
+      strategies: 'buildSW',
       manifest: {
         name: 'Documovia',
         short_name: 'Documovia',
@@ -53,8 +54,8 @@ export default defineConfig({
           },
         ],
       },
-      generateSW: {
-        navigateFallback: '/404',
+      buildSW: {
+        swSrc: 'src/sw.js',
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
       },
       devOptions: {
