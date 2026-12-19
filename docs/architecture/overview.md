@@ -1,6 +1,6 @@
 # Visión general de la arquitectura
 
-> **Estado del proyecto:** esta arquitectura está **diseñada y aprobada**, pero todavía **no implementada**. El repositorio no contiene código de aplicación en esta entrega.
+> **Estado del proyecto:** esta arquitectura está **implementada**. El repositorio contiene el código de aplicación organizado por capas según ADR-010.
 
 Documovia adopta un **monolito modular por capas** (ADR-010): una única unidad desplegable con límites claros entre presentación, aplicación, dominio e infraestructura. El objetivo es mantener bajo acoplamiento y alta cohesión sin introducir microservicios ni infraestructura empresarial en el MVP.
 
@@ -27,7 +27,7 @@ Implementaciones concretas:
 - Almacenamiento de recursos mediante la interfaz **`StorageProvider`**.
 - Generación de PDF con **Playwright** (ADR-007).
 - Service worker y manifest de la PWA (ADR-005).
-- Borradores locales en **IndexedDB** (ADR-006).
+- Borradores locales en **IndexedDB** (ADR-006, aplazado).
 
 ## Flujo de dependencias
 
@@ -51,17 +51,22 @@ La infraestructura implementa interfaces definidas en el dominio (repositorios, 
 | Servicio de autorización  | Verificación de propiedad antes de cualquier operación privada                    | ADR-003, ADR-004 |
 | Exportadores              | HTML autónomo y PDF con contexto sin JS/red                                       | ADR-007          |
 | Importador                | Saneamiento y reconstrucción del JSON canónico                                    | ADR-007          |
-| Capa offline              | Borradores IndexedDB por cuenta y resolución por duplicado                        | ADR-006          |
+| Capa offline              | Borradores IndexedDB por cuenta y resolución por duplicado (aplazado)            | ADR-006          |
 | PWA                       | Manifest, service worker y caché del shell                                        | ADR-005          |
 
-Estructura de directorios prevista (a crear durante la Fase 1):
+Estructura de directorios implementada:
 
 ```
 src/
-  presentation/   # páginas y componentes Astro
+  pages/          # páginas y endpoints Astro (presentación)
+  components/     # componentes Astro y Svelte (editor, cabecera)
+  layouts/        # plantillas de página
+  actions/        # acciones del servidor (Astro Actions)
   application/    # casos de uso y validación
   domain/         # entidades, reglas e interfaces
-  infrastructure/ # persistencia, almacenamiento, autenticación, exportación
+  infrastructure/ # persistencia, almacenamiento, autenticación, PDF
+  lib/            # utilidades compartidas (sanitización, renderizado, authz)
+  styles/         # design tokens y estilos globales
 ```
 
 ## Evolución futura

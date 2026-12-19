@@ -1,6 +1,6 @@
 # Estrategia de pruebas
 
-> **Estado del proyecto:** la estrategia está **diseñada y aprobada**, pero **no implementada**. No se han ejecutado pruebas porque todavía no existe código.
+> **Estado del proyecto:** la estrategia está **implementada**. Hay 60 pruebas unitarias, de integración y de seguridad con Vitest (`tests/unit/`, `tests/security/`) y pruebas de concepto (`tests/poc/`). Las pruebas E2E con Playwright y las de accesibilidad con axe-core se incorporarán en la Fase 6.
 
 La estrategia es proporcional a la complejidad del proyecto e incluye pruebas unitarias, de integración, End-to-End, de seguridad y de accesibilidad. Las herramientas previstas son **Vitest**, **Playwright Test** y **axe-core**.
 
@@ -59,7 +59,7 @@ Las PoC de alto riesgo identificadas en la Fase 0 y que deben ejecutarse antes d
 - Generación de PDF con Playwright sin JS/red y con límites de recursos.
 - Resolución de conflictos offline por duplicado.
 
-**Ninguna PoC ha sido ejecutada aún**: no se declaran resultados.
+**Estado:** las PoC de Tiptap (`tests/poc/tiptap-roundtrip.test.ts`) y de exportación PDF (`tests/poc/pdf-export.test.ts`) están ejecutadas y en verde. La PoC de resolución de conflictos offline queda aplazada junto con la edición offline (ADR-006).
 
 ## Validaciones antes de integrar una tarea
 
