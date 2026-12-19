@@ -56,7 +56,7 @@
 
   /* Layout */
   --max-width: 60rem;
-  --reading-width: 42rem;
+  --reading-width: 52rem;
 }
 
 [data-theme='dark'] {

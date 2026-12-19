@@ -9,7 +9,7 @@ const EXPORT_CSS = `
 :root { --ink: #0f172a; --muted: #475569; --border: #cbd5e1; --accent: #14b8a6; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #f8fafc; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; line-height: 1.7; }
-.document { max-width: 42rem; margin: 0 auto; padding: 3rem 1.5rem; font-size: 1.0625rem; overflow-wrap: break-word; }
+.document { max-width: 52rem; margin: 0 auto; padding: 3rem 1.5rem; font-size: 1.0625rem; overflow-wrap: break-word; }
 .document .document-title { margin: 0 0 1.75rem; line-height: 1.2; font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
 .document h1, .document h2, .document h3, .document h4, .document h5, .document h6 { line-height: 1.25; margin: 1.5em 0 0.5em; }
 .document p, .document ul, .document ol, .document blockquote, .document table, .document pre, .document hr, .document [data-shape] { margin-block: 0.9em; }
