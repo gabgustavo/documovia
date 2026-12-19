@@ -1,6 +1,6 @@
 # Estrategia de pruebas
 
-> **Estado del proyecto:** la estrategia está **implementada**. Hay 60 pruebas unitarias, de integración y de seguridad con Vitest (`tests/unit/`, `tests/security/`) y pruebas de concepto (`tests/poc/`). Las pruebas E2E con Playwright y las de accesibilidad con axe-core se incorporarán en la Fase 6.
+> **Estado del proyecto:** la estrategia está **implementada**. Hay 60 pruebas unitarias, de integración y de seguridad con Vitest (`tests/unit/`, `tests/security/`), pruebas de concepto (`tests/poc/`) y pruebas E2E con Playwright y de accesibilidad con axe-core (`tests/e2e/`).
 
 La estrategia es proporcional a la complejidad del proyecto e incluye pruebas unitarias, de integración, End-to-End, de seguridad y de accesibilidad. Las herramientas previstas son **Vitest**, **Playwright Test** y **axe-core**.
 
