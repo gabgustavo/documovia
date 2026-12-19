@@ -3,6 +3,7 @@
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
   --color-primary-soft: #eff6ff;
+  --color-on-primary: #ffffff;
   --color-accent: #14b8a6;
   --color-ink: #0f172a;
 
@@ -63,6 +64,7 @@
   --color-primary: #60a5fa;
   --color-primary-hover: #93c5fd;
   --color-primary-soft: #172554;
+  --color-on-primary: #0f172a;
   --color-accent: #2dd4bf;
   --color-ink: #e2e8f0;
 
@@ -93,6 +95,7 @@
     --color-primary: #60a5fa;
     --color-primary-hover: #93c5fd;
     --color-primary-soft: #172554;
+    --color-on-primary: #0f172a;
     --color-accent: #2dd4bf;
     --color-ink: #e2e8f0;
 
