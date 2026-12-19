@@ -1,25 +1,27 @@
 # Despliegue y operaciones
 
-> **Estado del proyecto:** la estrategia está **diseñada y aprobada**, pero **no implementada**. No hay Dockerfile, flujo de CI ni despliegue en esta entrega.
+> **Estado del proyecto:** la estrategia está **implementada y validada**. Existen `Dockerfile` multi-etapa, `docker-compose.yml`, flujo de CI en GitHub Actions y script de backup (`scripts/backup.ts`). La imagen Docker se construye y arranca correctamente; el backup se ha verificado con comprobación de integridad.
 
 ## Requisitos
 
-- **Node >= 22.23.4** (necesario para `crypto.argon2` nativo, ADR-003).
+- **Node >= 24.7.0** (necesario para `crypto.argon2` nativo, ADR-003).
 - **pnpm** como gestor único, con lockfile reproducible (ADR-009).
 - **SQLite >= 3.51.3** (ADR-004).
 - Credenciales OAuth (Google, Facebook, Microsoft Entra ID) y SMTP pendientes; ver `docs/planning/STATUS.md`.
 
 ## Contenedores
 
-Estrategia prevista:
+Implementado:
 
-- **Docker multi-etapa** para separar dependencias de construcción y de producción.
-- Imagen base mantenida y ejecución del proceso **como usuario no root**.
-- Reducir dependencias de producción; no incluir secretos en la imagen.
-- **Health check** que verifique el arranque y la conexión a la base de datos.
-- Manejo correcto de señales de terminación.
+- **Docker multi-etapa** (`Dockerfile`) que separa dependencias de construcción y de producción.
+- Imagen base mantenida (`node:26-bookworm-slim`) y ejecución del proceso **como usuario no root** (UID/GID 10001).
+- Dependencias de producción reducidas; sin secretos en la imagen.
+- **Health check** que verifica el arranque y la respuesta del servidor.
+- Manejo correcto de señales de terminación (`exec` en el entrypoint).
 - Sin privilegios innecesarios.
-- Puertos documentados en la documentación de despliegue.
+- Puertos documentados (4321 por defecto, configurable con `PORT`).
+
+Nota: Node 26 ya no incluye `corepack`, por lo que pnpm se instala con `npm install -g pnpm@11.5.2`.
 
 ## Persistencia
 
@@ -31,24 +33,35 @@ Estrategia prevista:
 
 ## Backups y restauración
 
-- Copias con la API consistente de SQLite: `sqlite.backup()` o `VACUUM INTO`. **Prohibida** la copia en caliente del archivo activo.
-- El backup incluye la base de datos y los recursos gráficos.
+- Copias con la API consistente de SQLite: `sqlite.backup()`. **Prohibida** la copia en caliente del archivo activo.
+- El backup incluye la base de datos y los recursos gráficos (`uploads/`).
+- El script `scripts/backup.ts` (o `pnpm db:backup`) genera un directorio con la base de datos en modo `DELETE` (archivo único autocontenido) y una copia de `uploads/`, con permisos privados (700/600) y comprobación de integridad.
 - La restauración se realiza en un entorno controlado y se verifica con una comprobación de integridad.
-- El procedimiento debe documentarse y probarse antes de considerar completa la Fase 6.
+
+### Procedimiento de restauración
+
+1. Detener la aplicación (o el contenedor) para evitar escrituras concurrentes.
+2. Restaurar la base de datos: sustituir `DATABASE_PATH` por el archivo `documovia.db` del backup.
+3. Restaurar los recursos: sustituir el contenido de `UPLOAD_DIR` por el directorio `uploads/` del backup.
+4. Verificar la integridad: `node -e "const D=require('better-sqlite3'); const db=new D(process.env.DATABASE_PATH,{readonly:true}); console.log(db.pragma('integrity_check',{simple:true})); db.close()"` debe imprimir `ok`.
+5. Arrancar la aplicación: las migraciones son idempotentes y se aplican de forma controlada al iniciar.
+
+El procedimiento se ha probado: el backup conserva usuarios, documentos y recursos, y la base restaurada supera `integrity_check`.
 
 ## Integración continua
 
-Flujo previsto con **GitHub Actions**, sin publicación ni despliegue automático a producción sin estrategia aprobada:
+Flujo implementado con **GitHub Actions** (`.github/workflows/ci.yml`), sin publicación ni despliegue automático a producción sin estrategia aprobada:
 
 1. Configuración de pnpm.
 2. Instalación reproducible desde `pnpm-lock.yaml`.
 3. Lint y comprobación de formato.
 4. Verificación de tipos.
-5. Pruebas unitarias, de integración y E2E.
-6. Compilación.
-7. Auditoría de dependencias cuando corresponda.
+5. `astro check`.
+6. Pruebas unitarias y de integración.
+7. Compilación.
+8. Auditoría de dependencias (`pnpm audit --audit-level=high`).
 
-No se despliegan artefactos automáticamente.
+No se despliegan artefactos automáticamente. Las pruebas E2E (Playwright) se incorporarán en un job separado cuando se aprovisionen los navegadores.
 
 ## Producción
 

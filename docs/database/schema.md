@@ -1,6 +1,6 @@
 # Modelo de datos
 
-> **Estado del proyecto:** el esquema está **diseñado y aprobado**, pero **no implementado**. No existen migraciones ni base de datos en esta entrega.
+> **Estado del proyecto:** el esquema está **implementado** con migraciones versionadas de Drizzle (`src/infrastructure/db/migrations/`). Las migraciones se aplican de forma idempotente al arrancar (`scripts/migrate.ts`).
 
 La persistencia utiliza **SQLite** con **better-sqlite3 13.2.0**, **Drizzle ORM 0.45.4** y **Drizzle Kit 0.31.11** (ADR-004). La versión mínima exigida es **SQLite >= 3.51.3**.
 
@@ -32,15 +32,18 @@ Las credenciales de contraseña se almacenan como hash **Argon2id** (`m=19456 Ki
 
 | Columna                 | Tipo      | Restricción                                      | Descripción                                   |
 | ----------------------- | --------- | ------------------------------------------------ | --------------------------------------------- |
-| `id`                    | `INTEGER` | `PRIMARY KEY`                                    | Clave interna, nunca expuesta                 |
-| `uuid`                  | `TEXT`    | `UNIQUE`, `NOT NULL`                             | Identificador público UUID v4                 |
+| `id`                    | `INTEGER` | `PRIMARY KEY AUTOINCREMENT`                      | Clave interna, nunca expuesta                 |
+| `public_uuid`           | `TEXT`    | `UNIQUE`, `NOT NULL`                             | Identificador público UUID v4                 |
 | `owner_id`              | `TEXT`    | `FK -> user.id`, `NOT NULL`, `ON DELETE CASCADE` | Propietario del documento                     |
 | `title`                 | `TEXT`    | `NOT NULL`                                       | Nombre del documento                          |
-| `content`               | `TEXT`    | `NOT NULL`                                       | JSON canónico serializado con `schemaVersion` |
-| `schema_version`        | `INTEGER` | `NOT NULL`                                       | Versión del esquema documental                |
+| `title_auto`            | `INTEGER` | `DEFAULT false`                                  | Si el título se generó automáticamente        |
+| `content_json`          | `TEXT`    | `NOT NULL`                                       | JSON canónico serializado con `schemaVersion` |
+| `schema_version`        | `INTEGER` | `DEFAULT 1`, `NOT NULL`                          | Versión del esquema documental                |
+| `format_version`        | `INTEGER` | `DEFAULT 1`, `NOT NULL`                          | Versión del formato de intercambio            |
 | `thumbnail_resource_id` | `INTEGER` | `FK -> resource.id`, `NULL`                      | Miniatura opcional derivada del contenido     |
 | `created_at`            | `TEXT`    | `NOT NULL`                                       | Fecha de creación en UTC                      |
 | `updated_at`            | `TEXT`    | `NOT NULL`                                       | Última modificación en UTC                    |
+| `deleted_at`            | `TEXT`    | `NULL`                                           | Borrado lógico (papelera)                     |
 
 ### `resource`
 
@@ -48,12 +51,15 @@ Imágenes, firmas y miniaturas. El contenido se almacena de forma eficiente y se
 
 | Columna       | Tipo      | Restricción                                      | Descripción                        |
 | ------------- | --------- | ------------------------------------------------ | ---------------------------------- |
-| `id`          | `INTEGER` | `PRIMARY KEY`                                    | Clave interna, nunca expuesta      |
-| `uuid`        | `TEXT`    | `UNIQUE`, `NOT NULL`                             | Identificador público del recurso  |
+| `id`          | `INTEGER` | `PRIMARY KEY AUTOINCREMENT`                      | Clave interna, nunca expuesta      |
+| `public_uuid` | `TEXT`    | `UNIQUE`, `NOT NULL`                             | Identificador público del recurso  |
 | `owner_id`    | `TEXT`    | `FK -> user.id`, `NOT NULL`, `ON DELETE CASCADE` | Propietario del recurso            |
 | `document_id` | `INTEGER` | `FK -> document.id`, `NULL`, `ON DELETE CASCADE` | Documento asociado                 |
 | `kind`        | `TEXT`    | `NOT NULL`                                       | `image`, `signature` o `thumbnail` |
 | `mime_type`   | `TEXT`    | `NOT NULL`                                       | Tipo MIME validado                 |
+| `width`       | `INTEGER` | `NULL`                                           | Ancho en píxeles (imágenes)        |
+| `height`      | `INTEGER` | `NULL`                                           | Alto en píxeles (imágenes)         |
+| `byte_size`   | `INTEGER` | `NOT NULL`                                       | Tamaño en bytes                    |
 | `storage_key` | `TEXT`    | `NOT NULL`                                       | Clave opaca para `StorageProvider` |
 | `created_at`  | `TEXT`    | `NOT NULL`                                       | Fecha de creación en UTC           |
 
@@ -63,19 +69,18 @@ Tabla de control de migraciones versionadas gestionada por Drizzle Kit.
 
 | Columna      | Tipo      | Descripción                        |
 | ------------ | --------- | ---------------------------------- |
-| `id`         | `INTEGER` | Versión de la migración            |
-| `name`       | `TEXT`    | Nombre descriptivo de la migración |
+| `id`         | `INTEGER` | Clave interna                      |
+| `version`    | `TEXT`    | Versión de la migración (única)    |
 | `applied_at` | `TEXT`    | Fecha de aplicación en UTC         |
 
-## Índices previstos
+## Índices
 
-- `document(uuid)` — única, ya implícita por `UNIQUE`.
-- `document(owner_id, updated_at)` — listado y ordenamiento por modificación del usuario.
-- `document(owner_id, title)` — búsqueda y ordenamiento por nombre.
-- `resource(uuid)` — única.
-- `resource(owner_id, document_id)` — recursos por documento y propietario.
-- `resource(document_id, kind)` — miniaturas y recursos asociados.
-- Índices de las tablas de Better Auth según sus requerimientos.
+- `document(public_uuid)` — única (`document_public_uuid_idx`).
+- `document(owner_id, updated_at, deleted_at)` — listado y ordenamiento por modificación del usuario (`document_owner_updated_idx`).
+- `resource(public_uuid)` — única (`resource_public_uuid_idx`).
+- `resource(owner_id)` — recursos por propietario (`resource_owner_idx`).
+- `resource(document_id)` — recursos por documento (`resource_document_idx`).
+- Índices de las tablas de Better Auth (`user.email`, `session.token`, `session.user_id`, `account.user_id`, `verification.identifier`, `rate_limit.key`).
 
 ## Integridad y autorización
 
@@ -93,10 +98,11 @@ Tabla de control de migraciones versionadas gestionada por Drizzle Kit.
 
 ## Copias de seguridad y restauración
 
-- Las copias se realizan con la API consistente de SQLite: `sqlite.backup()` o `VACUUM INTO`.
+- Las copias se realizan con la API consistente de SQLite: `sqlite.backup()`.
 - **Nunca** se copia el archivo de base de datos en caliente: en modo WAL podría capturarse un estado inconsistente.
 - El backup incluye la base de datos y los recursos gestionados por `StorageProvider`.
-- La restauración se documentará junto con el procedimiento de despliegue en `docs/deployment/overview.md` y debe verificarse con una prueba de integridad.
+- El script `scripts/backup.ts` (o `pnpm db:backup`) genera un directorio con la base en modo `DELETE` (archivo único) y una copia de `uploads/`, con permisos privados y comprobación de integridad.
+- El procedimiento de restauración está documentado en `docs/deployment/overview.md` y se ha verificado con una prueba de integridad.
 - La recuperación ante fallos se apoya en migraciones versionadas y backups verificados.
 
 ## Riesgos
