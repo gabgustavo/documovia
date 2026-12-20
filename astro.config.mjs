@@ -4,6 +4,17 @@ import node from '@astrojs/node'
 import svelte from '@astrojs/svelte'
 import { AstroPWAIntegration } from '@vite-pwa/astro'
 
+// Astro loads `.env` into `import.meta.env`, not `process.env`. Load it here so
+// server-side code that reads `process.env` (auth config, database, storage)
+// sees the same values in dev, build, and the standalone server. Existing
+// environment variables take precedence, and a missing `.env` (e.g. Docker)
+// is ignored.
+try {
+  process.loadEnvFile()
+} catch {
+  // `.env` may not exist in production where variables are injected directly.
+}
+
 const siteUrl = process.env.PUBLIC_SITE_URL ?? 'http://localhost:4321'
 
 export default defineConfig({

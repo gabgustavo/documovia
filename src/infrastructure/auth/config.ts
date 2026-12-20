@@ -1,5 +1,15 @@
 import process from 'node:process'
 
+// Astro exposes `.env` via `import.meta.env`, not `process.env`. Load it here so
+// this module works both inside Astro and when imported directly (scripts and
+// tests). Existing environment variables take precedence, and a missing `.env`
+// (e.g. Docker) is ignored.
+try {
+  process.loadEnvFile()
+} catch {
+  // `.env` may not exist in production where variables are injected directly.
+}
+
 function readEnv(name: string): string {
   return process.env[name]?.trim() ?? ''
 }
