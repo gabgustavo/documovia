@@ -243,4 +243,55 @@ export const server = {
       },
     }),
   },
+
+  account: {
+    updateAvatar: defineAction({
+      accept: 'form',
+      input: z.object({ file: z.instanceof(File) }),
+      handler: async (input, context) => {
+        const userId = requireUserId(context.locals.user)
+
+        const bytes = new Uint8Array(await input.file.arrayBuffer())
+        let dimensions
+        try {
+          dimensions = validateImage(bytes, input.file.type)
+        } catch {
+          throw new ActionError({
+            code: 'BAD_REQUEST',
+            message: 'Invalid image',
+          })
+        }
+
+        const repository = getDocumentRepository()
+        const storage = getStorageProvider()
+        const publicId = newPublicId()
+
+        await storage.put(publicId, bytes)
+        try {
+          await repository.addResource({
+            publicId,
+            ownerId: userId,
+            documentId: null,
+            kind: 'avatar',
+            mimeType: input.file.type,
+            width: dimensions.width,
+            height: dimensions.height,
+            byteSize: bytes.byteLength,
+            storageKey: publicId,
+          })
+        } catch (error) {
+          await storage.delete(publicId)
+          throw error
+        }
+
+        const previous = await repository.findAvatarResource(userId)
+        if (previous && previous.publicId !== publicId) {
+          await repository.deleteResource(userId, previous.publicId)
+          await storage.delete(previous.storageKey)
+        }
+
+        return { url: `/resources/${publicId}` }
+      },
+    }),
+  },
 }

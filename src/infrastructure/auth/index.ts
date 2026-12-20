@@ -10,6 +10,7 @@ import {
 import { hashPassword, verifyPassword } from './password'
 import { authTables } from './schema'
 import { sendAuthEmail } from './smtp'
+import { getDocumentRepository, getStorageProvider } from '../../lib/container'
 
 const DEV_SECRET = 'documovia-dev-secret-not-for-production'
 
@@ -75,6 +76,26 @@ export function getAuth(): Auth {
         }
       : undefined,
     socialProviders,
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user) => {
+          const storage = getStorageProvider()
+          const keys =
+            await getDocumentRepository().listResourceStorageKeysByOwner(
+              user.id,
+            )
+          for (const key of keys) {
+            try {
+              await storage.delete(key)
+            } catch {
+              // Best-effort cleanup: individual blob failures must not block
+              // the account deletion itself.
+            }
+          }
+        },
+      },
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
