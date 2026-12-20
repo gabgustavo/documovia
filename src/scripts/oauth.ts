@@ -14,6 +14,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
     const response = await postJson('/api/auth/sign-in/social', {
       provider,
       callbackURL: '/documents',
+      errorCallbackURL: '/login',
     })
 
     if (response.ok) {
