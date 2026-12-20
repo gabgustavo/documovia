@@ -149,7 +149,10 @@ const hasPassword = accounts.some((row) => row.providerId === 'credential')
               minlength="10"
               required
             />
-            <span class="hint">Al menos 10 caracteres.</span>
+            <span class="hint">
+              Al menos 10 caracteres, con letras, números y un carácter
+              especial.
+            </span>
           </div>
           <div class="field">
             <label for="confirm-password">Confirmar nueva contraseña</label>

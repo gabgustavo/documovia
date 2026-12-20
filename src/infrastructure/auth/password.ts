@@ -7,6 +7,27 @@ import { argon2, randomBytes, timingSafeEqual } from 'node:crypto'
  *   $argon2id$v=19$m=19456,t=2,p=1$<base64url nonce>$<base64url tag>
  */
 
+export const MIN_PASSWORD_LENGTH = 10
+export const MAX_PASSWORD_LENGTH = 128
+
+const LETTER = /[a-zA-Z]/
+const DIGIT = /[0-9]/
+const SPECIAL = /[^a-zA-Z0-9]/
+
+export const PASSWORD_POLICY_MESSAGE =
+  'La contraseña debe tener al menos 10 caracteres e incluir letras, números y un carácter especial.'
+
+/** Rejects passwords that lack letters, digits or a special character. */
+export function isSecurePassword(password: string): boolean {
+  return (
+    password.length >= MIN_PASSWORD_LENGTH &&
+    password.length <= MAX_PASSWORD_LENGTH &&
+    LETTER.test(password) &&
+    DIGIT.test(password) &&
+    SPECIAL.test(password)
+  )
+}
+
 const ALGORITHM = 'argon2id' as const
 const VERSION = 19
 const MEMORY_KIB = 19456

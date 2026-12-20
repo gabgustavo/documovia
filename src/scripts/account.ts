@@ -1,5 +1,6 @@
 import { actions } from 'astro:actions'
 import { getErrorMessage, postJson } from './auth-http'
+import { isSecurePassword, PASSWORD_POLICY_MESSAGE } from './password-policy'
 
 const nameForm = document.querySelector<HTMLFormElement>('#name-form')
 const nameInput = document.querySelector<HTMLInputElement>('#name')
@@ -95,11 +96,8 @@ passwordForm?.addEventListener('submit', async (event) => {
   const confirm = confirmPassword?.value ?? ''
   setPasswordStatus('')
 
-  if (next.length < 10) {
-    setPasswordStatus(
-      'La nueva contraseña debe tener al menos 10 caracteres.',
-      true,
-    )
+  if (!isSecurePassword(next)) {
+    setPasswordStatus(PASSWORD_POLICY_MESSAGE, true)
     return
   }
   if (next !== confirm) {

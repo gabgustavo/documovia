@@ -7,7 +7,12 @@ import {
   authEnvironment,
   smtpConfigured,
 } from './config'
-import { hashPassword, verifyPassword } from './password'
+import {
+  hashPassword,
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  verifyPassword,
+} from './password'
 import { authTables } from './schema'
 import { sendAuthEmail } from './smtp'
 import { getDocumentRepository, getStorageProvider } from '../../lib/container'
@@ -46,8 +51,8 @@ export function getAuth(): Auth {
     database: drizzleAdapter(db, { provider: 'sqlite', schema: authTables }),
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 10,
-      maxPasswordLength: 128,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: MAX_PASSWORD_LENGTH,
       requireEmailVerification: smtpConfigured,
       revokeSessionsOnPasswordReset: true,
       password: {

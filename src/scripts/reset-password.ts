@@ -1,4 +1,5 @@
 import { getErrorMessage, postJson } from './auth-http'
+import { isSecurePassword, PASSWORD_POLICY_MESSAGE } from './password-policy'
 
 const form = document.getElementById('reset-form') as HTMLFormElement | null
 const error = document.getElementById('auth-error') as HTMLElement | null
@@ -13,9 +14,15 @@ form?.addEventListener('submit', async (event) => {
   event.preventDefault()
   if (error) error.textContent = ''
   const data = new FormData(form)
+  const newPassword = String(data.get('password') ?? '')
+
+  if (!isSecurePassword(newPassword)) {
+    if (error) error.textContent = PASSWORD_POLICY_MESSAGE
+    return
+  }
 
   const response = await postJson('/api/auth/reset-password', {
-    newPassword: String(data.get('password') ?? ''),
+    newPassword,
     token,
   })
 
