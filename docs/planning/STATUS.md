@@ -59,8 +59,8 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth extremo 
 
 ## Último commit
 
-- `dd70758` — `feat(account): add account page with profile and deletion` (HEAD).
-- F1-06 en curso: **gestión de cuenta** añadida — página `/account` para ver el perfil, actualizar nombre y foto, y **eliminar la cuenta** (con confirmación de contraseña y borrado en cascada de documentos, recursos y blobs). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
+- `01bde33` — `feat(account): allow password change` (HEAD).
+- F1-06 en curso: **gestión de cuenta** añadida — página `/account` para ver el perfil, actualizar nombre y foto, **cambiar la contraseña** (con confirmación de la contraseña actual y revocación de otras sesiones) y **eliminar la cuenta** (con confirmación de contraseña y borrado en cascada de documentos, recursos y blobs). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
 
 ## Próximos pasos
 
