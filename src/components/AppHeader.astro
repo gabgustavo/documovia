@@ -1,9 +1,16 @@
 ---
 interface Props {
+  name?: string
   email?: string
+  image?: string | null
 }
 
-const { email } = Astro.props
+const { name, email, image } = Astro.props
+const label = name?.trim() || email || ''
+const initial = label.charAt(0).toUpperCase() || '?'
+// Only internal resources are served behind our CSP; external provider avatars
+// are replaced by a fallback initial until the user uploads their own image.
+const avatarSrc = image?.startsWith('/') ? image : null
 ---
 
 <header class="app-header">
@@ -14,7 +21,22 @@ const { email } = Astro.props
     <span>Documovia</span>
   </a>
   <nav aria-label="Cuenta">
-    {email && <span class="account">{email}</span>}
+    <a class="account-link" href="/account" aria-label="Tu cuenta">
+      {avatarSrc ? (
+        <img
+          class="account-avatar"
+          src={avatarSrc}
+          alt=""
+          width="28"
+          height="28"
+        />
+      ) : (
+        <span class="account-avatar account-avatar-fallback" aria-hidden="true">
+          {initial}
+        </span>
+      )}
+      <span class="account-name">{label}</span>
+    </a>
     <a
       class="btn btn-ghost btn-icon"
       href="/logout"

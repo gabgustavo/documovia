@@ -283,9 +283,44 @@ button:disabled {
   gap: var(--space-3);
 }
 
-.app-header .account {
-  color: var(--color-text-muted);
+.app-header .account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.app-header .account-avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}
+
+.app-header .account-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: transparent;
+}
+
+.app-header .account-name {
   font-size: 0.875rem;
+  font-weight: 600;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header .account-link:hover .account-name {
+  color: var(--color-primary);
 }
 
 .app-main {

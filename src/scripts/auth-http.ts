@@ -1,6 +1,6 @@
 export async function postJson(
   path: string,
-  payload: Record<string, string>,
+  payload: Record<string, unknown>,
 ): Promise<Response> {
   return fetch(path, {
     method: 'POST',

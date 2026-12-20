@@ -1,0 +1,126 @@
+import { actions } from 'astro:actions'
+import { getErrorMessage, postJson } from './auth-http'
+
+const nameForm = document.querySelector<HTMLFormElement>('#name-form')
+const nameInput = document.querySelector<HTMLInputElement>('#name')
+const status = document.querySelector<HTMLElement>('#profile-status')
+const avatarButton = document.querySelector<HTMLElement>('#avatar-button')
+const avatarFile = document.querySelector<HTMLInputElement>('#avatar-file')
+const removeAvatarButton = document.querySelector<HTMLElement>(
+  '#remove-avatar-button',
+)
+const deleteButton = document.querySelector<HTMLElement>('#delete-button')
+const deleteDialog = document.querySelector<HTMLDialogElement>('#delete-dialog')
+const deletePassword =
+  document.querySelector<HTMLInputElement>('#delete-password')
+const deleteError = document.querySelector<HTMLElement>('#delete-error')
+
+function setStatus(message: string, isError = false) {
+  if (!status) return
+  status.textContent = message
+  status.classList.toggle('status-error', isError)
+}
+
+nameForm?.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const name = nameInput?.value.trim() ?? ''
+  if (!name) {
+    setStatus('El nombre no puede estar vacío.', true)
+    return
+  }
+
+  const response = await postJson('/api/auth/update-user', { name })
+  if (response.ok) {
+    window.location.reload()
+    return
+  }
+  setStatus(
+    await getErrorMessage(response, 'No se pudo actualizar el nombre.'),
+    true,
+  )
+})
+
+avatarButton?.addEventListener('click', () => avatarFile?.click())
+
+avatarFile?.addEventListener('change', async (event) => {
+  const input = event.currentTarget as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  setStatus('Subiendo foto…')
+  const data = new FormData()
+  data.set('file', file)
+
+  const result = await actions.account.updateAvatar(data)
+  if (result.error || !result.data) {
+    setStatus(result.error?.message ?? 'No se pudo subir la foto.', true)
+    return
+  }
+
+  const response = await postJson('/api/auth/update-user', {
+    image: result.data.url,
+  })
+  if (response.ok) {
+    window.location.reload()
+    return
+  }
+  setStatus(
+    await getErrorMessage(response, 'No se pudo actualizar tu foto.'),
+    true,
+  )
+})
+
+removeAvatarButton?.addEventListener('click', async () => {
+  setStatus('Quitando foto…')
+  const response = await postJson('/api/auth/update-user', { image: null })
+  if (response.ok) {
+    window.location.reload()
+    return
+  }
+  setStatus(await getErrorMessage(response, 'No se pudo quitar la foto.'), true)
+})
+
+deleteButton?.addEventListener('click', () => {
+  if (!deleteDialog) return
+  if (deleteError) deleteError.textContent = ''
+  if (deletePassword) deletePassword.value = ''
+  deleteDialog.showModal()
+})
+
+deleteDialog?.addEventListener('close', async () => {
+  if (deleteDialog.returnValue !== 'delete') return
+
+  const password = deletePassword?.value.trim() ?? ''
+  const body: Record<string, unknown> = {}
+  if (password) body.password = password
+
+  const response = await postJson('/api/auth/delete-user', body)
+  if (response.ok) {
+    window.location.assign('/')
+    return
+  }
+
+  const message = await deleteErrorMessage(response)
+  if (deleteError) deleteError.textContent = message
+  deleteDialog.showModal()
+})
+
+async function deleteErrorMessage(response: Response): Promise<string> {
+  try {
+    const payload: unknown = await response.json()
+    if (typeof payload === 'object' && payload !== null && 'code' in payload) {
+      const code = (payload as { code: unknown }).code
+      if (code === 'INVALID_PASSWORD') return 'La contraseña no es correcta.'
+      if (code === 'SESSION_EXPIRED' || code === 'SESSION_NOT_FRESH')
+        return 'Tu sesión caducó. Vuelve a iniciar sesión e inténtalo de nuevo.'
+      if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND')
+        return 'Tu cuenta no tiene contraseña. Vuelve a iniciar sesión e inténtalo de nuevo.'
+    }
+  } catch {
+    // Ignore non-JSON bodies.
+  }
+  return 'No se pudo eliminar la cuenta. Inténtalo de nuevo.'
+}
+
+export {}

@@ -34,7 +34,11 @@ try {
 ---
 
 <Layout title={`${title} — Documovia`} description="Editor de documento.">
-  <AppHeader email={Astro.locals.user.email} />
+  <AppHeader
+    name={Astro.locals.user.name}
+    email={Astro.locals.user.email}
+    image={Astro.locals.user.image}
+  />
 
   <main class="editor-main">
     <a class="back" href="/documents">
