@@ -59,8 +59,8 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth extremo 
 
 ## Último commit
 
-- `b28f06c` — `style(docs): align TASKS.md table` (HEAD).
-- F1-06 en curso: **corregida la carga de `.env`** (Astro no inyecta `.env` en `process.env`; ahora se carga con `process.loadEnvFile()`), por lo que los **botones OAuth de Google/Facebook** y el **enlace de recuperación de contraseña** ya se renderizan en login/registro. **SMTP de Brevo validado** (envío de correo verificado tras autorizar la IP). Añadido el **flujo de recuperación de contraseña** (`/forgot-password` y `/reset-password`). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
+- `dd70758` — `feat(account): add account page with profile and deletion` (HEAD).
+- F1-06 en curso: **gestión de cuenta** añadida — página `/account` para ver el perfil, actualizar nombre y foto, y **eliminar la cuenta** (con confirmación de contraseña y borrado en cascada de documentos, recursos y blobs). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
 
 ## Próximos pasos
 
