@@ -44,8 +44,9 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Bloqueos
 
-- **Credenciales OAuth pendientes:** Google, Facebook y Microsoft Entra ID. Sin ellas no puede validarse el flujo OAuth extremo a extremo. Afecta a F1-06.
-- **Credenciales SMTP pendientes:** necesarias para verificación de correo y recuperación de contraseña. Afecta a F1-06.
+- **Autorización de IP en Brevo (SMTP):** las credenciales SMTP son correctas (conexión y EHLO funcionan), pero Brevo devuelve `525 Unauthorized IP address`. Hay que añadir la IP de salida (`181.32.178.147`) a la lista de IPs autorizadas en Brevo (Configuración → SMTP y API → Seguridad). Afecta a la verificación de correo y la recuperación de contraseña (F1-06).
+- **Credenciales Microsoft Entra ID pendientes:** Google y Facebook ya tienen credenciales; Microsoft sigue sin ellas. Afecta a F1-06.
+- **Validación OAuth extremo a extremo:** las URLs de autorización de Google y Facebook se generan correctamente, pero completar el flujo requiere configurar la URI de redirección (`{BETTER_AUTH_URL}/api/auth/callback/{provider}`) en las consolas de los proveedores y una cuenta real.
 - Ningún otro bloqueo registrado. Las credenciales deben inyectarse por variables de entorno y nunca versionarse.
 
 ## Riesgos
@@ -59,8 +60,8 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Último commit
 
-- `948dc3f` — `test(a11y): add axe-core checks and fix contrast and link distinction` (HEAD).
-- Fase 6 en curso: **imagen Docker validada**, **backup validado** (restauración documentada), **documentación actualizada**, **pruebas E2E con Playwright** (registro, login, creación de documento, redirección) y **pruebas de accesibilidad con axe-core** (login, registro, inicio) incorporadas al pipeline de CI. 60 tests unitarios + 6 tests E2E en verde.
+- `99a8550` — `feat(auth): add Google and Facebook OAuth buttons` (HEAD).
+- F1-06 en curso: **botones OAuth de Google y Facebook** añadidos a login/registro y **URLs de autorización validadas** (Google y Facebook generan correctamente `client_id`, `scope`, `state` y `redirect_uri`). El **SMTP de Brevo** tiene credenciales correctas pero está bloqueado por autorización de IP (`525`); ver Bloqueos.
 
 ## Próximos pasos
 
