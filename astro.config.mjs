@@ -77,6 +77,9 @@ export default defineConfig({
   ],
   security: {
     checkOrigin: true,
+    // Actions accept 5 MB image uploads (`MAX_UPLOAD_BYTES`). Reserve headroom
+    // for multipart/form-data overhead so the full 5 MB is accepted.
+    actionBodySizeLimit: 6 * 1024 * 1024,
     csp: {
       directives: [
         "default-src 'self'",
