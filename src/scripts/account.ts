@@ -14,6 +14,13 @@ const deleteDialog = document.querySelector<HTMLDialogElement>('#delete-dialog')
 const deletePassword =
   document.querySelector<HTMLInputElement>('#delete-password')
 const deleteError = document.querySelector<HTMLElement>('#delete-error')
+const passwordForm = document.querySelector<HTMLFormElement>('#password-form')
+const currentPassword =
+  document.querySelector<HTMLInputElement>('#current-password')
+const newPassword = document.querySelector<HTMLInputElement>('#new-password')
+const confirmPassword =
+  document.querySelector<HTMLInputElement>('#confirm-password')
+const passwordStatus = document.querySelector<HTMLElement>('#password-status')
 
 function setStatus(message: string, isError = false) {
   if (!status) return
@@ -81,6 +88,45 @@ removeAvatarButton?.addEventListener('click', async () => {
   setStatus(await getErrorMessage(response, 'No se pudo quitar la foto.'), true)
 })
 
+passwordForm?.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const current = currentPassword?.value ?? ''
+  const next = newPassword?.value ?? ''
+  const confirm = confirmPassword?.value ?? ''
+  setPasswordStatus('')
+
+  if (next.length < 10) {
+    setPasswordStatus(
+      'La nueva contraseña debe tener al menos 10 caracteres.',
+      true,
+    )
+    return
+  }
+  if (next !== confirm) {
+    setPasswordStatus('Las contraseñas no coinciden.', true)
+    return
+  }
+
+  const response = await postJson('/api/auth/change-password', {
+    currentPassword: current,
+    newPassword: next,
+    revokeOtherSessions: true,
+  })
+
+  if (response.ok) {
+    passwordForm.reset()
+    setPasswordStatus('Contraseña actualizada.')
+    return
+  }
+  setPasswordStatus(await passwordErrorMessage(response), true)
+})
+
+function setPasswordStatus(message: string, isError = false) {
+  if (!passwordStatus) return
+  passwordStatus.textContent = message
+  passwordStatus.classList.toggle('status-error', isError)
+}
+
 deleteButton?.addEventListener('click', () => {
   if (!deleteDialog) return
   if (deleteError) deleteError.textContent = ''
@@ -121,6 +167,26 @@ async function deleteErrorMessage(response: Response): Promise<string> {
     // Ignore non-JSON bodies.
   }
   return 'No se pudo eliminar la cuenta. Inténtalo de nuevo.'
+}
+
+async function passwordErrorMessage(response: Response): Promise<string> {
+  try {
+    const payload: unknown = await response.json()
+    if (typeof payload === 'object' && payload !== null && 'code' in payload) {
+      const code = (payload as { code: unknown }).code
+      if (code === 'INVALID_PASSWORD')
+        return 'La contraseña actual no es correcta.'
+      if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND')
+        return 'Tu cuenta no tiene contraseña.'
+      if (code === 'PASSWORD_TOO_SHORT')
+        return 'La nueva contraseña es demasiado corta.'
+      if (code === 'PASSWORD_TOO_LONG')
+        return 'La nueva contraseña es demasiado larga.'
+    }
+  } catch {
+    // Ignore non-JSON bodies.
+  }
+  return 'No se pudo cambiar la contraseña. Inténtalo de nuevo.'
 }
 
 export {}
