@@ -76,7 +76,7 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 - **Criterios de aceptación:** registro, login, logout y recuperación operativos; OAuth validado cuando haya credenciales.
 - **Pruebas:** unitarias de hashing y sesiones; E2E condicionada a credenciales.
 - **Entregable:** autenticación integrada y commit `feat(auth):`.
-- **Estado:** `in_progress` (Argon2id verificado con round-trip; handler, schema, SMTP y proveedores implementados; botones OAuth de Google y Facebook añadidos y URLs de autorización validadas; **bloqueado** el flujo SMTP por autorización de IP en Brevo — error `525 Unauthorized IP address`).
+- **Estado:** `in_progress` (Argon2id verificado con round-trip; handler, schema, SMTP y proveedores implementados; botones OAuth de Google y Facebook añadidos y URLs de autorización validadas; **SMTP de Brevo validado** tras autorizar la IP; flujo de recuperación de contraseña añadido; corregida la carga de `.env` en `process.env`). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
 
 ### F1-07 — Implementar autorización por propiedad
 
@@ -178,24 +178,24 @@ La Fase 1 incluye, además de los fundamentos listados en el AGENTS.md, la **edi
 
 ## Resumen de estados
 
-| ID    | Estado        | Notas                                                                                                         |
-| ----- | ------------- | ------------------------------------------------------------------------------------------------------------- |
-| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                                                              |
-| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                                                                          |
-| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3                                                     |
-| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                                                                        |
-| F1-05 | `done`        | UUID v4 + repositorios + tests                                                                                |
-| F1-06 | `in_progress` | Correo/contraseña listo; OAuth (Google/Facebook) con botones y URLs validadas; SMTP bloqueado por IP en Brevo |
-| F1-07 | `done`        | Propiedad + redirección de rutas + mapeo a 404                                                                |
-| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta                                                       |
-| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2                                                           |
-| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                                                                      |
-| F1-11 | `pending`     | Edición offline no iniciada                                                                                   |
-| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests                                                            |
-| F1-13 | `done`        | CI configurada                                                                                                |
-| F1-14 | `in_progress` | Tiptap/Auth/PWA/PDF/HTML verificadas; solo resolución offline pendiente                                       |
+| ID    | Estado        | Notas                                                                                                                     |
+| ----- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| F1-01 | `done`        | Proyecto base Astro 7.5.2 + pnpm                                                                                          |
+| F1-02 | `done`        | ESLint, Prettier, scripts de calidad                                                                                      |
+| F1-03 | `done`        | Capas + `document.css`; renderizador compartido en Fase 3                                                                 |
+| F1-04 | `done`        | Migración `0000` y PRAGMAs verificados                                                                                    |
+| F1-05 | `done`        | UUID v4 + repositorios + tests                                                                                            |
+| F1-06 | `in_progress` | Correo/contraseña listo; OAuth (Google/Facebook) con botones y URLs validadas; SMTP validado; falta Microsoft y E2E OAuth |
+| F1-07 | `done`        | Propiedad + redirección de rutas + mapeo a 404                                                                            |
+| F1-08 | `done`        | Saneamiento (DOMPurify+jsdom), cabeceras y CSP estricta                                                                   |
+| F1-09 | `done`        | Tokens y temas; persistencia del selector en Fase 2                                                                       |
+| F1-10 | `done`        | PWA con `generateSW` y precaché de shell                                                                                  |
+| F1-11 | `pending`     | Edición offline no iniciada                                                                                               |
+| F1-12 | `done`        | `StorageProvider` + `LocalStorageProvider` + tests                                                                        |
+| F1-13 | `done`        | CI configurada                                                                                                            |
+| F1-14 | `in_progress` | Tiptap/Auth/PWA/PDF/HTML verificadas; solo resolución offline pendiente                                                   |
 
-`F1-06` tiene un bloqueo parcial por credenciales externas (OAuth/SMTP). `F1-11` (edición offline) no ha comenzado; `F1-14` tiene cinco PoC verificadas y una pendiente (resolución offline).
+`F1-06` tiene un bloqueo parcial por credenciales externas (Microsoft Entra ID y validación OAuth extremo a extremo). `F1-11` (edición offline) no ha comenzado; `F1-14` tiene cinco PoC verificadas y una pendiente (resolución offline).
 
 ## Referencias
 

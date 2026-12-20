@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> **Fecha de la actualización:** 2026-12-19.
+> **Fecha de la actualización:** 2026-12-20.
 > Este archivo contiene solo estado agregado. El detalle de fases está en `ROADMAP.md` y el detalle de tareas de la Fase 1 en `TASKS.md`. Para actualizar el progreso, modifica `TASKS.md`/`ROADMAP.md` y refleja aquí únicamente el resumen, los bloqueos y los riesgos.
 
 ## Fase actual
@@ -40,11 +40,10 @@ Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0
 | 5 — Visualizador y PWA            | Completada |
 | 6 — Calidad y publicación         | En curso   |
 
-Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP extremo a extremo (falta de credenciales externas) y edición offline (F1-11, aplazada por complejidad; no bloquea el MVP en línea). Ver `TASKS.md`.
+Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth extremo a extremo (requiere configurar la URI de redirección en las consolas de Google/Facebook y una cuenta real) y edición offline (F1-11, aplazada por complejidad; no bloquea el MVP en línea). El SMTP de Brevo ya está validado (envío de correo verificado). Ver `TASKS.md`.
 
 ## Bloqueos
 
-- **Autorización de IP en Brevo (SMTP):** las credenciales SMTP son correctas (conexión y EHLO funcionan), pero Brevo devuelve `525 Unauthorized IP address`. Hay que añadir la IP de salida (`181.32.178.147`) a la lista de IPs autorizadas en Brevo (Configuración → SMTP y API → Seguridad). Afecta a la verificación de correo y la recuperación de contraseña (F1-06).
 - **Credenciales Microsoft Entra ID pendientes:** Google y Facebook ya tienen credenciales; Microsoft sigue sin ellas. Afecta a F1-06.
 - **Validación OAuth extremo a extremo:** las URLs de autorización de Google y Facebook se generan correctamente, pero completar el flujo requiere configurar la URI de redirección (`{BETTER_AUTH_URL}/api/auth/callback/{provider}`) en las consolas de los proveedores y una cuenta real.
 - Ningún otro bloqueo registrado. Las credenciales deben inyectarse por variables de entorno y nunca versionarse.
@@ -60,13 +59,13 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth/SMTP ext
 
 ## Último commit
 
-- `99a8550` — `feat(auth): add Google and Facebook OAuth buttons` (HEAD).
-- F1-06 en curso: **botones OAuth de Google y Facebook** añadidos a login/registro y **URLs de autorización validadas** (Google y Facebook generan correctamente `client_id`, `scope`, `state` y `redirect_uri`). El **SMTP de Brevo** tiene credenciales correctas pero está bloqueado por autorización de IP (`525`); ver Bloqueos.
+- `b28f06c` — `style(docs): align TASKS.md table` (HEAD).
+- F1-06 en curso: **corregida la carga de `.env`** (Astro no inyecta `.env` en `process.env`; ahora se carga con `process.loadEnvFile()`), por lo que los **botones OAuth de Google/Facebook** y el **enlace de recuperación de contraseña** ya se renderizan en login/registro. **SMTP de Brevo validado** (envío de correo verificado tras autorizar la IP). Añadido el **flujo de recuperación de contraseña** (`/forgot-password` y `/reset-password`). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
 
 ## Próximos pasos
 
 1. Fase 6: validar el pipeline de GitHub Actions al publicar el repositorio (no ejecutable localmente).
-2. Completar F1-06 (OAuth/SMTP) cuando el propietario entregue credenciales.
+2. Completar F1-06: credenciales Microsoft Entra ID y validación OAuth extremo a extremo (configurar URI de redirección en Google/Facebook).
 3. Confirmar el alcance offline aprobado (edición offline / sincronización) o aplazarlo con justificación.
 
 ## Referencias
