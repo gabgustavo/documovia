@@ -64,6 +64,7 @@ export function getAuth(): Auth {
     emailVerification: smtpConfigured
       ? {
           sendOnSignUp: true,
+          sendOnSignIn: true,
           sendVerificationEmail: async ({ user, url }) => {
             await sendAuthEmail({
               to: user.email,
