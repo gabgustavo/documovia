@@ -57,4 +57,7 @@ export interface DocumentRepository {
     documentId: number,
   ): Promise<ResourceRecord[]>
   deleteOrphanResources(ownerId: string): Promise<number>
+  findAvatarResource(ownerId: string): Promise<ResourceRecord | null>
+  deleteResource(ownerId: string, publicId: string): Promise<boolean>
+  listResourceStorageKeysByOwner(ownerId: string): Promise<string[]>
 }

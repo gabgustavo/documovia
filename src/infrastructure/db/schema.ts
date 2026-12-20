@@ -53,7 +53,9 @@ export const resource = sqliteTable(
     documentId: integer('document_id').references(() => document.id, {
       onDelete: 'cascade',
     }),
-    kind: text('kind', { enum: ['image', 'signature', 'thumbnail'] }).notNull(),
+    kind: text('kind', {
+      enum: ['image', 'signature', 'thumbnail', 'avatar'],
+    }).notNull(),
     mimeType: text('mime_type').notNull(),
     width: integer('width'),
     height: integer('height'),

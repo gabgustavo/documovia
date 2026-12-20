@@ -22,7 +22,7 @@ export interface NewDocument {
   formatVersion: number
 }
 
-export type ResourceKind = 'image' | 'signature' | 'thumbnail'
+export type ResourceKind = 'image' | 'signature' | 'thumbnail' | 'avatar'
 
 export interface ResourceRecord {
   id: number

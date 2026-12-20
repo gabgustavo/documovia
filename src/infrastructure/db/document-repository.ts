@@ -282,4 +282,37 @@ export class DrizzleDocumentRepository implements DocumentRepository {
       .returning({ id: resource.id })
     return rows.length
   }
+
+  async findAvatarResource(ownerId: string): Promise<ResourceRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(resource)
+      .where(
+        and(
+          eq(resource.ownerId, ownerId),
+          eq(resource.kind, 'avatar'),
+          isNull(resource.documentId),
+        ),
+      )
+      .limit(1)
+    return row ? mapResource(row) : null
+  }
+
+  async deleteResource(ownerId: string, publicId: string): Promise<boolean> {
+    const rows = await this.db
+      .delete(resource)
+      .where(
+        and(eq(resource.ownerId, ownerId), eq(resource.publicId, publicId)),
+      )
+      .returning({ id: resource.id })
+    return rows.length > 0
+  }
+
+  async listResourceStorageKeysByOwner(ownerId: string): Promise<string[]> {
+    const rows = await this.db
+      .select({ storageKey: resource.storageKey })
+      .from(resource)
+      .where(eq(resource.ownerId, ownerId))
+    return rows.map((row) => row.storageKey)
+  }
 }
