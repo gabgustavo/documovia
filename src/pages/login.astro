@@ -53,6 +53,12 @@ import { authCapabilities } from '../infrastructure/auth/config'
         ></p>
       </form>
 
+      {authCapabilities.passwordRecovery && (
+        <p class="forgot">
+          <a href="/forgot-password">¿Olvidaste tu contraseña?</a>
+        </p>
+      )}
+
       {(authCapabilities.google || authCapabilities.facebook) && (
         <div class="social">
           <p class="divider">o continúa con</p>
@@ -145,6 +151,15 @@ import { authCapabilities } from '../infrastructure/auth/config'
     min-height: 1.25em;
     font-size: 0.875rem;
     color: var(--color-danger);
+  }
+
+  .forgot {
+    margin: var(--space-4) 0 0;
+    font-size: 0.875rem;
+  }
+
+  .forgot a {
+    text-decoration: underline;
   }
 
   .switch {
