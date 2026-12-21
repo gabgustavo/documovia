@@ -51,6 +51,7 @@ export const authEnvironment = {
     user: readEnv('SMTP_USER'),
     password: readEnv('SMTP_PASSWORD'),
     from: readEnv('EMAIL_FROM'),
+    fromName: readEnv('EMAIL_FROM_NAME'),
   },
 } as const
 

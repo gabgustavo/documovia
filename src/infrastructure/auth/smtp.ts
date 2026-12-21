@@ -72,6 +72,12 @@ function encodeHeader(value: string): string {
   return `=?UTF-8?B?${Buffer.from(value, 'utf8').toString('base64')}?=`
 }
 
+/** Builds a `From` header value, adding the display name when configured. */
+function formatFrom(fromName: string, from: string): string {
+  if (!fromName) return from
+  return `${encodeHeader(fromName)} <${from}>`
+}
+
 function assertNoHeaderInjection(value: string): void {
   if (/[\r\n]/.test(value)) {
     throw new Error('Invalid newline in SMTP header')
@@ -83,8 +89,9 @@ export async function sendAuthEmail(message: MailMessage): Promise<void> {
   if (!smtpConfigured) {
     throw new Error('SMTP is not configured')
   }
-  const { host, port, user, password, from } = authEnvironment.smtp
+  const { host, port, user, password, from, fromName } = authEnvironment.smtp
   assertNoHeaderInjection(from)
+  assertNoHeaderInjection(fromName)
   assertNoHeaderInjection(message.to)
   assertNoHeaderInjection(message.subject)
 
@@ -127,7 +134,7 @@ export async function sendAuthEmail(message: MailMessage): Promise<void> {
 
     const body = message.text.replace(/\r?\n/g, '\r\n').replace(/^\./gm, '..')
     const payload = [
-      `From: ${from}`,
+      `From: ${formatFrom(fromName, from)}`,
       `To: ${message.to}`,
       `Subject: ${encodeHeader(message.subject)}`,
       'MIME-Version: 1.0',
