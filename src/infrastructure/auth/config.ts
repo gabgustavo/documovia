@@ -14,11 +14,20 @@ function readEnv(name: string): string {
   return process.env[name]?.trim() ?? ''
 }
 
+function readBooleanEnv(name: string, defaultValue: boolean): boolean {
+  const value = readEnv(name).toLowerCase()
+  if (value === '') return defaultValue
+  return value === 'true' || value === '1' || value === 'yes'
+}
+
 function optionalCredential(clientId: string, clientSecret: string) {
   return clientId && clientSecret ? { clientId, clientSecret } : null
 }
 
 const siteUrl = readEnv('PUBLIC_SITE_URL') || 'http://localhost:4321'
+
+// Facebook login is hidden from the UI while its credentials remain configured.
+const facebookEnabled = readBooleanEnv('FACEBOOK_ENABLED', true)
 
 export const authEnvironment = {
   siteUrl,
@@ -58,7 +67,7 @@ export const authCapabilities = {
   emailVerification: smtpConfigured,
   passwordRecovery: smtpConfigured,
   google: authEnvironment.google !== null,
-  facebook: authEnvironment.facebook !== null,
+  facebook: facebookEnabled && authEnvironment.facebook !== null,
   microsoft: authEnvironment.microsoft !== null,
 } as const
 
