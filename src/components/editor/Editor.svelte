@@ -60,6 +60,9 @@
   let fileInput: HTMLInputElement | undefined
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let titleTimer: ReturnType<typeof setTimeout> | undefined
+  let toastMessage = $state('')
+  let toastVisible = $state(false)
+  let toastTimer: ReturnType<typeof setTimeout> | undefined
 
   interface FontOption {
     name: string
@@ -243,6 +246,7 @@
     })
     const { data, error } = await actions.documents.save({ publicId, content: payload })
     status = error ? 'error' : 'saved'
+    if (error) showToast('No se pudo guardar el documento.')
     // Reflect an auto-derived title unless the user is typing in the field.
     if (data?.title && data.title !== title && document.activeElement !== titleEl) {
       title = data.title
@@ -257,13 +261,17 @@
   async function saveTitle() {
     const trimmed = title.trim()
     const { error } = await actions.documents.rename({ publicId, title: trimmed })
-    if (error) status = 'error'
+    if (error) {
+      status = 'error'
+      showToast('No se pudo guardar el nombre.')
+    }
   }
 
   async function downloadHtml() {
     const { data, error } = await actions.documents.exportHtml({ publicId })
     if (error || !data) {
       status = 'error'
+      showToast('No se pudo exportar el HTML.')
       return
     }
     downloadHtmlFile(data.filename, data.html)
@@ -273,6 +281,7 @@
     const { data, error } = await actions.documents.exportPdf({ publicId, format: 'A4' })
     if (error || !data) {
       status = 'error'
+      showToast('No se pudo exportar el PDF.')
       return
     }
     downloadPdfFile(data.filename, data.base64)
@@ -283,6 +292,15 @@
     if (status === 'pending') return 'Cambios sin guardar'
     if (status === 'error') return 'Error al guardar'
     return 'Guardado'
+  }
+
+  function showToast(message: string) {
+    toastMessage = message
+    toastVisible = true
+    if (toastTimer) clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => {
+      toastVisible = false
+    }, 4000)
   }
 
   function applyBlock(event: Event) {
@@ -451,6 +469,7 @@
     const result = await actions.documents.uploadResource(data)
     if (result.error || !result.data) {
       status = 'error'
+      showToast('No se pudo subir la imagen.')
       return
     }
     editor?.chain().focus().setImage({ src: result.data.url, alt }).run()
@@ -465,6 +484,7 @@
   onDestroy(() => {
     if (saveTimer) clearTimeout(saveTimer)
     if (titleTimer) clearTimeout(titleTimer)
+    if (toastTimer) clearTimeout(toastTimer)
     editor?.destroy()
   })
 </script>
@@ -679,6 +699,10 @@
       <SignaturePad onconfirm={handleSignature} oncancel={() => (showSignature = false)} />
     </div>
   </div>
+{/if}
+
+{#if toastVisible}
+  <div class="toast toast-error show" role="alert">{toastMessage}</div>
 {/if}
 
 <style>
