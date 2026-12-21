@@ -63,7 +63,8 @@ export function getAuth(): Auth {
         await sendAuthEmail({
           to: user.email,
           subject: 'Recupera tu contraseña de Documovia',
-          text: `Sigue este enlace para restablecer tu contraseña: ${url}`,
+          text: `Sigue este enlace para restablecer tu contraseña: 
+          ${url}`,
         })
       },
     },
@@ -75,7 +76,8 @@ export function getAuth(): Auth {
             await sendAuthEmail({
               to: user.email,
               subject: 'Verifica tu correo en Documovia',
-              text: `Verifica tu correo siguiendo este enlace: ${url}`,
+              text: `Verifica tu correo siguiendo este enlace: 
+              ${url}`,
             })
           },
         }
