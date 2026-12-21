@@ -69,6 +69,18 @@ export function previewFromDocumentJson(
   }
 }
 
+/** Full plain-text of a persisted canonical document, tolerating older data. */
+export function documentTextFromJson(contentJson: string): string {
+  try {
+    const value = JSON.parse(contentJson) as {
+      content?: CanonicalNode[]
+    } | null
+    return documentText(value?.content ?? [])
+  } catch {
+    return ''
+  }
+}
+
 function findImage(node: CanonicalNode): string | null {
   if (node.type === 'image' || node.type === 'signature') {
     const src = node.attrs?.src
