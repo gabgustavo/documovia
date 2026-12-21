@@ -91,6 +91,7 @@ removeAvatarButton?.addEventListener('click', async () => {
 
 passwordForm?.addEventListener('submit', async (event) => {
   event.preventDefault()
+  const mode = passwordForm.dataset.mode ?? 'change'
   const current = currentPassword?.value ?? ''
   const next = newPassword?.value ?? ''
   const confirm = confirmPassword?.value ?? ''
@@ -102,6 +103,20 @@ passwordForm?.addEventListener('submit', async (event) => {
   }
   if (next !== confirm) {
     setPasswordStatus('Las contraseñas no coinciden.', true)
+    return
+  }
+
+  if (mode === 'set') {
+    const { error } = await actions.account.setPassword({ newPassword: next })
+    if (error) {
+      setPasswordStatus(
+        error.message ?? 'No se pudo establecer la contraseña.',
+        true,
+      )
+      return
+    }
+    passwordForm.reset()
+    setPasswordStatus('Contraseña establecida.')
     return
   }
 

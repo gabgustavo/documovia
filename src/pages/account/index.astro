@@ -123,10 +123,14 @@ const hasPassword = accounts.some((row) => row.providerId === 'credential')
       )}
     </section>
 
-    {hasPassword && (
-      <section class="panel" aria-labelledby="password-title">
-        <h2 id="password-title">Contraseña</h2>
-        <form id="password-form" class="password-form">
+    <section class="panel" aria-labelledby="password-title">
+      <h2 id="password-title">Contraseña</h2>
+      <form
+        id="password-form"
+        class="password-form"
+        data-mode={hasPassword ? 'change' : 'set'}
+      >
+        {hasPassword && (
           <div class="field">
             <label for="current-password">Contraseña actual</label>
             <input
@@ -138,46 +142,45 @@ const hasPassword = accounts.some((row) => row.providerId === 'credential')
               required
             />
           </div>
-          <div class="field">
-            <label for="new-password">Nueva contraseña</label>
-            <input
-              class="input"
-              id="new-password"
-              name="newPassword"
-              type="password"
-              autocomplete="new-password"
-              minlength="10"
-              required
-            />
-            <span class="hint">
-              Al menos 10 caracteres, con letras, números y un carácter
-              especial.
-            </span>
-          </div>
-          <div class="field">
-            <label for="confirm-password">Confirmar nueva contraseña</label>
-            <input
-              class="input"
-              id="confirm-password"
-              name="confirmPassword"
-              type="password"
-              autocomplete="new-password"
-              minlength="10"
-              required
-            />
-          </div>
-          <button class="btn btn-primary" type="submit">
-            Cambiar contraseña
-          </button>
-        </form>
-        <p
-          class="status"
-          id="password-status"
-          role="status"
-          aria-live="polite"
-        ></p>
-      </section>
-    )}
+        )}
+        <div class="field">
+          <label for="new-password">Nueva contraseña</label>
+          <input
+            class="input"
+            id="new-password"
+            name="newPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          />
+          <span class="hint">
+            Al menos 10 caracteres, con letras, números y un carácter especial.
+          </span>
+        </div>
+        <div class="field">
+          <label for="confirm-password">Confirmar nueva contraseña</label>
+          <input
+            class="input"
+            id="confirm-password"
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          />
+        </div>
+        <button class="btn btn-primary" type="submit">
+          {hasPassword ? 'Cambiar contraseña' : 'Establecer contraseña'}
+        </button>
+      </form>
+      <p
+        class="status"
+        id="password-status"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </section>
 
     <section class="panel danger-zone" aria-labelledby="delete-title">
       <h2 id="delete-title">Zona de peligro</h2>

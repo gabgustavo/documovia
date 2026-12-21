@@ -1,6 +1,11 @@
 import { ActionError, defineAction } from 'astro:actions'
 import { z } from 'astro/zod'
 import { ResourceNotFoundError } from '../domain/errors'
+import { getAuth } from '../infrastructure/auth'
+import {
+  isSecurePassword,
+  PASSWORD_POLICY_MESSAGE,
+} from '../infrastructure/auth/password'
 import {
   getDocumentRepository,
   getDocumentService,
@@ -15,6 +20,9 @@ import { newPublicId } from '../lib/uuid'
 
 const publicId = z.string().min(1)
 const title = z.string().trim().max(200)
+
+/** A session older than this must re-authenticate before setting a password. */
+const REAUTH_WINDOW_MS = 5 * 60 * 1000
 
 function toActionError(error: unknown): never {
   if (error instanceof ResourceNotFoundError) {
@@ -291,6 +299,43 @@ export const server = {
         }
 
         return { url: `/resources/${publicId}` }
+      },
+    }),
+
+    setPassword: defineAction({
+      input: z.object({ newPassword: z.string() }),
+      handler: async (input, context) => {
+        const session = context.locals.session
+        if (!session) {
+          throw new ActionError({
+            code: 'UNAUTHORIZED',
+            message: 'Authentication required',
+          })
+        }
+
+        // Setting the first password is sensitive: require a recent session.
+        const createdAt = new Date(session.createdAt).getTime()
+        if (Date.now() - createdAt > REAUTH_WINDOW_MS) {
+          throw new ActionError({
+            code: 'FORBIDDEN',
+            message:
+              'Reautenticación requerida. Vuelve a iniciar sesión e inténtalo de nuevo.',
+          })
+        }
+
+        if (!isSecurePassword(input.newPassword)) {
+          throw new ActionError({
+            code: 'BAD_REQUEST',
+            message: PASSWORD_POLICY_MESSAGE,
+          })
+        }
+
+        await getAuth().api.setPassword({
+          body: { newPassword: input.newPassword },
+          headers: context.request.headers,
+        })
+
+        return { ok: true }
       },
     }),
   },
