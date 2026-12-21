@@ -49,6 +49,13 @@ SOLID, DRY, KISS, YAGNI, separación de responsabilidades, composición sobre he
 - No realizar commits vacíos ni de tareas incompletas presentadas como terminadas.
 - No force push, reset destructivo, reescritura de historial compartido ni publicación remota sin autorización.
 
+## Versionado
+
+- Versionado Semántico (`MAYOR.MENOR.PARCHE`); durante `0.x` los cambios incompatibles suben el `MENOR`.
+- El campo `version` de `package.json` es la fuente de la versión actual.
+- Todo cambio relevante se registra en `CHANGELOG.md` (secciones `Added`, `Changed`, `Fixed`, `Removed` y `Security`, formato Keep a Changelog).
+- Al preparar una liberación: mover `[Unreleased]` a una entrada con versión y fecha, actualizar `package.json` y los enlaces de comparación del changelog.
+
 ## Flujo de trabajo de una tarea
 
 1. Analizar la tarea y revisar el estado de Git y la documentación existente.
