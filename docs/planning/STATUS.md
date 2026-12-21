@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> **Fecha de la actualización:** 2026-12-20.
+> **Fecha de la actualización:** 2026-12-21.
 > Este archivo contiene solo estado agregado. El detalle de fases está en `ROADMAP.md` y el detalle de tareas de la Fase 1 en `TASKS.md`. Para actualizar el progreso, modifica `TASKS.md`/`ROADMAP.md` y refleja aquí únicamente el resumen, los bloqueos y los riesgos.
 
 ## Fase actual
@@ -11,7 +11,7 @@ Las Fases 0 a 5 están completadas. La aplicación ya permite autenticarse, admi
 
 ## Decisiones aprobadas
 
-Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con estado **Aceptada**:
+Once decisiones arquitectónicas aprobadas por el propietario, con estado **Aceptada**:
 
 | ADR     | Resumen                                                          |
 | ------- | ---------------------------------------------------------------- |
@@ -25,6 +25,7 @@ Diez decisiones arquitectónicas aprobadas por el propietario el 2026-12-18, con
 | ADR-008 | Licencia propietaria existente conservada sin cambios            |
 | ADR-009 | pnpm como gestor único con pnpm-lock.yaml                        |
 | ADR-010 | Monolito modular por capas y `StorageProvider`                   |
+| ADR-011 | Búsqueda de texto completo con SQLite FTS5 tras `SearchIndex`    |
 
 Detalle completo en `docs/decisions/README.md`. Runtime Node fijado a **>=24.7.0** (Argon2id nativo). No hay decisiones arquitectónicas pendientes de aprobación.
 
@@ -59,8 +60,8 @@ Notas: la Fase 1 conserva dos elementos diferidos — validación OAuth extremo 
 
 ## Último commit
 
-- `01bde33` — `feat(account): allow password change` (HEAD).
-- F1-06 en curso: **gestión de cuenta** añadida — página `/account` para ver el perfil, actualizar nombre y foto, **cambiar la contraseña** (con confirmación de la contraseña actual y revocación de otras sesiones) y **eliminar la cuenta** (con confirmación de contraseña y borrado en cascada de documentos, recursos y blobs). Pendiente: credenciales Microsoft y validación OAuth extremo a extremo (URI de redirección en consolas).
+- `7232c63` — `test(search): cover full-text search` (HEAD).
+- **Búsqueda de texto completo** añadida (ADR-011): la lista de documentos busca por **título y contenido** con **SQLite FTS5** (tokenizador `unicode61 remove_diacritics 2`), insensible a mayúsculas y tildes, con **paginación** (20 por página) y **debounce** en el buscador. El índice se mantiene sincronizado al crear, editar, importar, duplicar y eliminar, y se reindexa al arrancar. La implementación queda aislada tras la interfaz `SearchIndex` para migrar a PostgreSQL/MariaDB.
 
 ## Próximos pasos
 

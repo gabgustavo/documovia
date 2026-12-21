@@ -22,6 +22,7 @@ Cada ADR incluye: título, fecha, estado, contexto, problema, alternativas, deci
 | [ADR-008](ADR-008-proprietary-license.md)            | Licencia propietaria existente conservada sin modificaciones                              | Aceptada |
 | [ADR-009](ADR-009-pnpm-as-package-manager.md)        | pnpm como gestor único con pnpm-lock.yaml                                                 | Aceptada |
 | [ADR-010](ADR-010-modular-monolith-architecture.md)  | Monolito modular por capas, pipeline único y StorageProvider                              | Aceptada |
+| [ADR-011](ADR-011-sqlite-fts5-full-text-search.md)   | Búsqueda de texto completo con SQLite FTS5 tras la interfaz `SearchIndex`                 | Aceptada |
 
 ## Decisiones pendientes
 
