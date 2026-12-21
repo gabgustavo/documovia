@@ -9,9 +9,15 @@ form?.addEventListener('submit', async (event) => {
   if (error) error.textContent = ''
   const data = new FormData(form)
   const password = String(data.get('password') ?? '')
+  const confirm = String(data.get('confirmPassword') ?? '')
 
   if (!isSecurePassword(password)) {
     if (error) error.textContent = PASSWORD_POLICY_MESSAGE
+    return
+  }
+
+  if (password !== confirm) {
+    if (error) error.textContent = 'Las contraseñas no coinciden.'
     return
   }
 

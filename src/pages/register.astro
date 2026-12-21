@@ -57,6 +57,18 @@ import { authCapabilities } from '../infrastructure/auth/config'
             Al menos 10 caracteres, con letras, números y un carácter especial.
           </span>
         </div>
+        <div class="field">
+          <label for="confirm-password">Confirmar contraseña</label>
+          <input
+            class="input"
+            id="confirm-password"
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          />
+        </div>
         <button class="btn btn-primary" type="submit">
           Crear cuenta
         </button>

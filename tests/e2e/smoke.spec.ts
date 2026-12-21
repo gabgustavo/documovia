@@ -1,7 +1,8 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 
 const EMAIL = 'e2e@example.com'
-const PASSWORD = 'correct-horse-battery'
+// Must satisfy the strong password policy (letters, digits and a special char).
+const PASSWORD = 'Correct-Horse-Battery1!'
 
 async function signUp(
   request: APIRequestContext,
@@ -19,6 +20,7 @@ test('register, create and open a document', async ({ page }) => {
   await page.fill('#name', 'E2E User')
   await page.fill('#email', EMAIL)
   await page.fill('#password', PASSWORD)
+  await page.fill('#confirm-password', PASSWORD)
   await page.click('button[type="submit"]')
   await page.waitForURL('/')
 
