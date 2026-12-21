@@ -54,7 +54,7 @@ searchInput?.addEventListener('input', () => {
     const query = searchInput.value.trim()
     if (query === currentQuery()) return
     void runSearch(query)
-  }, 1000)
+  }, 500)
 })
 
 const renameDialog = document.querySelector<HTMLDialogElement>('#rename-dialog')
