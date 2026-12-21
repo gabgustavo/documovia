@@ -1,11 +1,11 @@
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   inArray,
   isNull,
-  like,
   type SQL,
   sql,
 } from 'drizzle-orm'
@@ -13,12 +13,14 @@ import type {
   DocumentRepository,
   ListDocumentsQuery,
 } from '../../application/documents/document-repository'
+import type { SearchIndex } from '../../application/documents/search-index'
 import type {
   DocumentRecord,
   NewDocument,
   NewResource,
   ResourceRecord,
 } from '../../domain/document'
+import { documentTextFromJson } from '../../lib/document/plain-text'
 import type { AppDatabase } from './client'
 import { document, resource } from './schema'
 
@@ -59,7 +61,10 @@ function mapResource(row: ResourceRow): ResourceRecord {
 
 /** Drizzle implementation of the document persistence port. */
 export class DrizzleDocumentRepository implements DocumentRepository {
-  constructor(private readonly db: AppDatabase) {}
+  constructor(
+    private readonly db: AppDatabase,
+    private readonly searchIndex: SearchIndex,
+  ) {}
 
   async create(input: NewDocument): Promise<DocumentRecord> {
     const [row] = await this.db
@@ -75,6 +80,11 @@ export class DrizzleDocumentRepository implements DocumentRepository {
       })
       .returning()
     if (!row) throw new Error('Failed to create document')
+    await this.searchIndex.upsert(
+      row.id,
+      row.title,
+      documentTextFromJson(row.contentJson),
+    )
     return mapDocument(row)
   }
 
@@ -100,15 +110,22 @@ export class DrizzleDocumentRepository implements DocumentRepository {
     ownerId: string,
     query?: ListDocumentsQuery,
   ): Promise<DocumentRecord[]> {
+    const search = query?.search?.trim()
+    const sort = query?.sort ?? 'updated_desc'
+    const limit = query?.limit ?? 20
+    const offset = query?.offset ?? 0
+
+    if (search) {
+      return this.searchIndex.search(ownerId, search, sort, limit, offset)
+    }
+
     const conditions = [
       eq(document.ownerId, ownerId),
       isNull(document.deletedAt),
     ]
-    const search = query?.search?.trim()
-    if (search) conditions.push(like(document.title, `%${search}%`))
 
     let order: SQL
-    switch (query?.sort) {
+    switch (sort) {
       case 'name_asc':
         order = asc(document.title)
         break
@@ -133,7 +150,21 @@ export class DrizzleDocumentRepository implements DocumentRepository {
       .from(document)
       .where(and(...conditions))
       .orderBy(order)
+      .limit(limit)
+      .offset(offset)
     return rows.map(mapDocument)
+  }
+
+  async countByOwner(ownerId: string, search?: string): Promise<number> {
+    const trimmed = search?.trim()
+    if (trimmed) {
+      return this.searchIndex.count(ownerId, trimmed)
+    }
+    const [row] = await this.db
+      .select({ total: count() })
+      .from(document)
+      .where(and(eq(document.ownerId, ownerId), isNull(document.deletedAt)))
+    return row?.total ?? 0
   }
 
   async updateContent(
@@ -152,6 +183,13 @@ export class DrizzleDocumentRepository implements DocumentRepository {
         ),
       )
       .returning()
+    if (row) {
+      await this.searchIndex.upsert(
+        row.id,
+        row.title,
+        documentTextFromJson(row.contentJson),
+      )
+    }
     return row ? mapDocument(row) : null
   }
 
@@ -172,6 +210,13 @@ export class DrizzleDocumentRepository implements DocumentRepository {
         ),
       )
       .returning()
+    if (row) {
+      await this.searchIndex.upsert(
+        row.id,
+        row.title,
+        documentTextFromJson(row.contentJson),
+      )
+    }
     return row ? mapDocument(row) : null
   }
 
@@ -190,6 +235,9 @@ export class DrizzleDocumentRepository implements DocumentRepository {
         ),
       )
       .returning({ id: document.id })
+    if (rows.length > 0) {
+      await this.searchIndex.remove(rows[0]!.id)
+    }
     return rows.length > 0
   }
 
@@ -208,6 +256,9 @@ export class DrizzleDocumentRepository implements DocumentRepository {
         ),
       )
       .returning({ id: document.id })
+    for (const row of rows) {
+      await this.searchIndex.remove(row.id)
+    }
     return rows.length
   }
 

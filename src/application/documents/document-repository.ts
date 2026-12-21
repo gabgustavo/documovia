@@ -16,6 +16,8 @@ export type DocumentSort =
 export interface ListDocumentsQuery {
   search?: string
   sort?: DocumentSort
+  limit?: number
+  offset?: number
 }
 
 /** Persistence port for documents and their private resources. */
@@ -29,6 +31,7 @@ export interface DocumentRepository {
     ownerId: string,
     query?: ListDocumentsQuery,
   ): Promise<DocumentRecord[]>
+  countByOwner(ownerId: string, search?: string): Promise<number>
   updateContent(
     ownerId: string,
     publicId: string,

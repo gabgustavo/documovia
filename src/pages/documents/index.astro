@@ -45,15 +45,35 @@ const sort: DocumentSort = SORTS.includes(sortParam as DocumentSort)
   ? (sortParam as DocumentSort)
   : 'updated_desc'
 
+const PAGE_SIZE = 20
+const page = Math.max(
+  1,
+  Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1,
+)
+const offset = (page - 1) * PAGE_SIZE
+
 const documents = await getDocumentService().list(user.id, {
   search: q || undefined,
   sort,
+  limit: PAGE_SIZE,
+  offset,
 })
+const total = await getDocumentService().count(user.id, q || undefined)
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
 function toggleViewUrl(nextView: 'grid' | 'table'): string {
   const params = new URLSearchParams({ view: nextView })
   if (q) params.set('q', q)
   if (sort !== 'updated_desc') params.set('sort', sort)
+  return `/documents?${params.toString()}`
+}
+
+function pageUrl(nextPage: number): string {
+  const params = new URLSearchParams()
+  if (q) params.set('q', q)
+  if (sort !== 'updated_desc') params.set('sort', sort)
+  if (view === 'grid') params.set('view', 'grid')
+  if (nextPage > 1) params.set('page', String(nextPage))
   return `/documents?${params.toString()}`
 }
 
@@ -63,7 +83,7 @@ function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
 }
 
-const hasDocs = documents.length > 0
+const hasDocs = total > 0
 ---
 
 <Layout
@@ -78,7 +98,7 @@ const hasDocs = documents.length > 0
         <h1>Documentos</h1>
         <p class="sub">
           {hasDocs
-            ? `${documents.length} documento${documents.length === 1 ? '' : 's'}`
+            ? `${total} documento${total === 1 ? '' : 's'}`
             : 'Tu espacio de trabajo'}
         </p>
       </div>
@@ -624,6 +644,32 @@ const hasDocs = documents.length > 0
             </tbody>
           </table>
         )}
+
+        {totalPages > 1 && (
+          <nav class="pagination" aria-label="Paginación">
+            {page > 1 ? (
+              <a class="btn btn-ghost" href={pageUrl(page - 1)}>
+                Anterior
+              </a>
+            ) : (
+              <span class="btn btn-ghost disabled" aria-disabled="true">
+                Anterior
+              </span>
+            )}
+            <span class="page-info">
+              Página {page} de {totalPages}
+            </span>
+            {page < totalPages ? (
+              <a class="btn btn-ghost" href={pageUrl(page + 1)}>
+                Siguiente
+              </a>
+            ) : (
+              <span class="btn btn-ghost disabled" aria-disabled="true">
+                Siguiente
+              </span>
+            )}
+          </nav>
+        )}
       </>
     )}
   </main>
@@ -955,5 +1001,23 @@ const hasDocs = documents.length > 0
   .bulk-actions {
     display: flex;
     gap: var(--space-2);
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+  }
+
+  .pagination .disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .page-info {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
   }
 </style>

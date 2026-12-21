@@ -54,6 +54,10 @@ export class DocumentService {
     return this.repository.listByOwner(ownerId, query)
   }
 
+  async count(ownerId: string, search?: string): Promise<number> {
+    return this.repository.countByOwner(ownerId, search)
+  }
+
   async rename(
     ownerId: string,
     publicId: string,

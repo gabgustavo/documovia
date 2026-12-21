@@ -11,6 +11,7 @@ import {
   type DatabaseBundle,
 } from '../../src/infrastructure/db/client'
 import { DrizzleDocumentRepository } from '../../src/infrastructure/db/document-repository'
+import { SqliteFtsSearchIndex } from '../../src/infrastructure/db/sqlite-fts-search-index'
 import { user } from '../../src/infrastructure/auth/schema'
 import type { CanonicalNode } from '../../src/lib/document/canonical'
 
@@ -40,7 +41,12 @@ describe('DocumentService authorization', () => {
       { id: 'owner', name: 'Owner', email: 'owner@example.com' },
       { id: 'intruder', name: 'Intruder', email: 'intruder@example.com' },
     ])
-    service = new DocumentService(new DrizzleDocumentRepository(bundle.db))
+    service = new DocumentService(
+      new DrizzleDocumentRepository(
+        bundle.db,
+        new SqliteFtsSearchIndex(bundle.sqlite),
+      ),
+    )
   })
 
   afterAll(() => {

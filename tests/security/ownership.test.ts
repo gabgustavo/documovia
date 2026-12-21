@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DrizzleDocumentRepository } from '../../src/infrastructure/db/document-repository'
+import { SqliteFtsSearchIndex } from '../../src/infrastructure/db/sqlite-fts-search-index'
 import { createDatabase } from '../../src/infrastructure/db/client'
 import type { DatabaseBundle } from '../../src/infrastructure/db/client'
 import { user } from '../../src/infrastructure/auth/schema'
@@ -27,7 +28,10 @@ describe('document ownership authorization', () => {
       { id: 'user-a', name: 'User A', email: 'a@example.com' },
       { id: 'user-b', name: 'User B', email: 'b@example.com' },
     ])
-    repository = new DrizzleDocumentRepository(bundle.db)
+    repository = new DrizzleDocumentRepository(
+      bundle.db,
+      new SqliteFtsSearchIndex(bundle.sqlite),
+    )
   })
 
   afterAll(() => {

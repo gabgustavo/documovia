@@ -12,6 +12,7 @@ import {
   type DatabaseBundle,
 } from '../../src/infrastructure/db/client'
 import { DrizzleDocumentRepository } from '../../src/infrastructure/db/document-repository'
+import { SqliteFtsSearchIndex } from '../../src/infrastructure/db/sqlite-fts-search-index'
 import { LocalStorageProvider } from '../../src/infrastructure/storage/local-storage'
 import { user } from '../../src/infrastructure/auth/schema'
 import { parseCanonicalDocument } from '../../src/lib/document/canonical'
@@ -43,7 +44,10 @@ describe('ImportHtmlService', () => {
       .insert(user)
       .values({ id: 'owner', name: 'Owner', email: 'owner@example.com' })
     mkdirSync(join(dir, 'uploads'))
-    repo = new DrizzleDocumentRepository(bundle.db)
+    repo = new DrizzleDocumentRepository(
+      bundle.db,
+      new SqliteFtsSearchIndex(bundle.sqlite),
+    )
     storage = new LocalStorageProvider(join(dir, 'uploads'))
     docService = new DocumentService(repo)
     exportService = new ExportHtmlService(repo, storage)

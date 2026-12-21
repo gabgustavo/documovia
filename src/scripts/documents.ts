@@ -6,6 +6,15 @@ const sortSelect = document.querySelector<HTMLSelectElement>(
 )
 sortSelect?.addEventListener('change', () => sortSelect.form?.requestSubmit())
 
+const searchInput = document.querySelector<HTMLInputElement>('#search')
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+searchInput?.addEventListener('input', () => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    searchInput.form?.requestSubmit()
+  }, 300)
+})
+
 const renameDialog = document.querySelector<HTMLDialogElement>('#rename-dialog')
 const renameInput = document.querySelector<HTMLInputElement>('#rename-input')
 const deleteDialog = document.querySelector<HTMLDialogElement>('#delete-dialog')

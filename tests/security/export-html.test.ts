@@ -11,6 +11,7 @@ import {
   type DatabaseBundle,
 } from '../../src/infrastructure/db/client'
 import { DrizzleDocumentRepository } from '../../src/infrastructure/db/document-repository'
+import { SqliteFtsSearchIndex } from '../../src/infrastructure/db/sqlite-fts-search-index'
 import { LocalStorageProvider } from '../../src/infrastructure/storage/local-storage'
 import { user } from '../../src/infrastructure/auth/schema'
 import { newPublicId } from '../../src/lib/uuid'
@@ -41,7 +42,10 @@ describe('ExportHtmlService', () => {
       .insert(user)
       .values({ id: 'owner', name: 'Owner', email: 'owner@example.com' })
     mkdirSync(join(dir, 'uploads'))
-    repo = new DrizzleDocumentRepository(bundle.db)
+    repo = new DrizzleDocumentRepository(
+      bundle.db,
+      new SqliteFtsSearchIndex(bundle.sqlite),
+    )
     storage = new LocalStorageProvider(join(dir, 'uploads'))
     service = new ExportHtmlService(repo, storage)
     docService = new DocumentService(repo)
