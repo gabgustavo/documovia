@@ -6,13 +6,55 @@ const sortSelect = document.querySelector<HTMLSelectElement>(
 )
 sortSelect?.addEventListener('change', () => sortSelect.form?.requestSubmit())
 
+// --- Async search: debounced, no page reload, cancellable ---
 const searchInput = document.querySelector<HTMLInputElement>('#search')
+const results = document.querySelector<HTMLElement>('#results')
 let searchTimer: ReturnType<typeof setTimeout> | undefined
+let searchController: AbortController | undefined
+
+function currentQuery(): string {
+  return new URLSearchParams(window.location.search).get('q') ?? ''
+}
+
+function buildSearchUrl(query: string): string {
+  const url = new URL(window.location.href)
+  if (query) url.searchParams.set('q', query)
+  else url.searchParams.delete('q')
+  url.searchParams.delete('page')
+  return url.toString()
+}
+
+async function runSearch(query: string) {
+  searchController?.abort()
+  const controller = new AbortController()
+  searchController = controller
+
+  const url = buildSearchUrl(query)
+  history.replaceState(null, '', url)
+
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) return
+    const html = await response.text()
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const next = doc.querySelector('#results')
+    if (next && results) {
+      results.innerHTML = next.innerHTML
+      selected.clear()
+      updateBulkBar()
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return
+  }
+}
+
 searchInput?.addEventListener('input', () => {
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = setTimeout(() => {
-    searchInput.form?.requestSubmit()
-  }, 300)
+    const query = searchInput.value.trim()
+    if (query === currentQuery()) return
+    void runSearch(query)
+  }, 1000)
 })
 
 const renameDialog = document.querySelector<HTMLDialogElement>('#rename-dialog')
@@ -105,26 +147,26 @@ function updateBulkBar() {
   }
 }
 
-for (const check of allChecks()) {
-  check.addEventListener('change', () => {
-    const id = check.dataset.id
-    if (check.checked) selected.add(id ?? '')
+// Event delegation: the results container is replaced on search, so listeners
+// for checkboxes and row actions must live on a stable ancestor.
+document.addEventListener('change', (event) => {
+  const target = event.target as HTMLInputElement
+  if (target.matches('.doc-check')) {
+    const id = target.dataset.id
+    if (target.checked) selected.add(id ?? '')
     else selected.delete(id ?? '')
     updateBulkBar()
-  })
-}
-
-document
-  .querySelector<HTMLInputElement>('[data-select-all]')
-  ?.addEventListener('change', (event) => {
-    const selectAll = event.currentTarget as HTMLInputElement
+    return
+  }
+  if (target.matches('[data-select-all]')) {
     for (const check of allChecks()) {
-      check.checked = selectAll.checked
-      if (selectAll.checked) selected.add(check.dataset.id ?? '')
+      check.checked = target.checked
+      if (target.checked) selected.add(check.dataset.id ?? '')
       else selected.delete(check.dataset.id ?? '')
     }
     updateBulkBar()
-  })
+  }
+})
 
 document
   .querySelector('[data-clear-selection]')
@@ -158,71 +200,73 @@ document
     window.location.reload()
   })
 
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  'button[data-action]',
-)) {
-  button.addEventListener('click', async () => {
-    const action = button.dataset.action
-    const id = button.dataset.id ?? ''
+document.addEventListener('click', (event) => {
+  const target = event.target as HTMLElement
+  const button = target.closest<HTMLButtonElement>('button[data-action]')
+  if (button) void handleAction(button)
+})
 
-    if (action === 'create') {
-      const { data, error } = await actions.documents.create({})
-      if (error) return toast(error.message ?? 'No se pudo crear el documento.')
-      if (data) window.location.assign(`/documents/${data.publicId}`)
-      return
-    }
+async function handleAction(button: HTMLButtonElement) {
+  const action = button.dataset.action
+  const id = button.dataset.id ?? ''
 
-    if (action === 'rename') {
-      const current = button.dataset.title ?? ''
-      const next = await askRename(current)
-      if (next === null) return
-      const trimmed = next.trim()
-      if (!trimmed || trimmed === current) return
-      const { error } = await actions.documents.rename({
-        publicId: id,
-        title: trimmed,
-      })
-      if (error) return toast(error.message ?? 'No se pudo renombrar.')
-      window.location.reload()
-      return
-    }
+  if (action === 'create') {
+    const { data, error } = await actions.documents.create({})
+    if (error) return toast(error.message ?? 'No se pudo crear el documento.')
+    if (data) window.location.assign(`/documents/${data.publicId}`)
+    return
+  }
 
-    if (action === 'duplicate') {
-      const { error } = await actions.documents.duplicate({ publicId: id })
-      if (error) return toast(error.message ?? 'No se pudo duplicar.')
-      window.location.reload()
-      return
-    }
+  if (action === 'rename') {
+    const current = button.dataset.title ?? ''
+    const next = await askRename(current)
+    if (next === null) return
+    const trimmed = next.trim()
+    if (!trimmed || trimmed === current) return
+    const { error } = await actions.documents.rename({
+      publicId: id,
+      title: trimmed,
+    })
+    if (error) return toast(error.message ?? 'No se pudo renombrar.')
+    window.location.reload()
+    return
+  }
 
-    if (action === 'export-html') {
-      const { data, error } = await actions.documents.exportHtml({
-        publicId: id,
-      })
-      if (error || !data)
-        return toast(error?.message ?? 'No se pudo exportar el HTML.')
-      downloadHtmlFile(data.filename, data.html)
-      return
-    }
+  if (action === 'duplicate') {
+    const { error } = await actions.documents.duplicate({ publicId: id })
+    if (error) return toast(error.message ?? 'No se pudo duplicar.')
+    window.location.reload()
+    return
+  }
 
-    if (action === 'export-pdf') {
-      const { data, error } = await actions.documents.exportPdf({
-        publicId: id,
-        format: 'A4',
-      })
-      if (error || !data)
-        return toast(error?.message ?? 'No se pudo exportar el PDF.')
-      downloadPdfFile(data.filename, data.base64)
-      return
-    }
+  if (action === 'export-html') {
+    const { data, error } = await actions.documents.exportHtml({
+      publicId: id,
+    })
+    if (error || !data)
+      return toast(error?.message ?? 'No se pudo exportar el HTML.')
+    downloadHtmlFile(data.filename, data.html)
+    return
+  }
 
-    if (action === 'delete') {
-      const ok = await askDelete(button.dataset.title ?? '')
-      if (!ok) return
-      const { error } = await actions.documents.remove({ publicId: id })
-      if (error) return toast(error.message ?? 'No se pudo eliminar.')
-      window.location.reload()
-    }
-  })
+  if (action === 'export-pdf') {
+    const { data, error } = await actions.documents.exportPdf({
+      publicId: id,
+      format: 'A4',
+    })
+    if (error || !data)
+      return toast(error?.message ?? 'No se pudo exportar el PDF.')
+    downloadPdfFile(data.filename, data.base64)
+    return
+  }
+
+  if (action === 'delete') {
+    const ok = await askDelete(button.dataset.title ?? '')
+    if (!ok) return
+    const { error } = await actions.documents.remove({ publicId: id })
+    if (error) return toast(error.message ?? 'No se pudo eliminar.')
+    window.location.reload()
+  }
 }
 
 export {}

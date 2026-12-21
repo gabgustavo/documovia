@@ -227,52 +227,265 @@ const hasDocs = total > 0
           </div>
         </form>
 
-        {documents.length === 0 ? (
-          <div class="empty-state">
-            <p class="title">No se encontraron documentos</p>
-            <p class="hint">Ningún documento coincide con «{q}».</p>
-            <a class="btn" href="/documents">
-              Limpiar búsqueda
-            </a>
-          </div>
-        ) : view === 'grid' ? (
-          <ul class="grid">
-            {documents.map((document) => {
-              const preview = previewFromDocumentJson(document.contentJson)
-              const previewImage = preview
-                ? null
-                : firstImageSrcFromJson(document.contentJson)
-              return (
-                <li class="card">
-                  <a
-                    class="thumb"
-                    href={`/documents/${document.publicId}`}
-                    aria-label={`Abrir ${document.title}`}
-                  >
-                    {previewImage ? (
-                      <img src={previewImage} alt="" loading="lazy" />
-                    ) : preview ? (
-                      preview
-                    ) : (
-                      <span class="placeholder">Documento vacío</span>
-                    )}
-                  </a>
-                  <div class="card-body">
-                    <a class="title" href={`/documents/${document.publicId}`}>
-                      {document.title}
+        <div id="results">
+          {documents.length === 0 ? (
+            <div class="empty-state">
+              <p class="title">No se encontraron documentos</p>
+              <p class="hint">Ningún documento coincide con «{q}».</p>
+              <a class="btn" href="/documents">
+                Limpiar búsqueda
+              </a>
+            </div>
+          ) : view === 'grid' ? (
+            <ul class="grid">
+              {documents.map((document) => {
+                const preview = previewFromDocumentJson(document.contentJson)
+                const previewImage = preview
+                  ? null
+                  : firstImageSrcFromJson(document.contentJson)
+                return (
+                  <li class="card">
+                    <a
+                      class="thumb"
+                      href={`/documents/${document.publicId}`}
+                      aria-label={`Abrir ${document.title}`}
+                    >
+                      {previewImage ? (
+                        <img src={previewImage} alt="" loading="lazy" />
+                      ) : preview ? (
+                        preview
+                      ) : (
+                        <span class="placeholder">Documento vacío</span>
+                      )}
                     </a>
-                    <time datetime={document.updatedAt}>
-                      {formatDate(document.updatedAt)}
-                    </time>
-                  </div>
-                  <div class="card-footer">
+                    <div class="card-body">
+                      <a class="title" href={`/documents/${document.publicId}`}>
+                        {document.title}
+                      </a>
+                      <time datetime={document.updatedAt}>
+                        {formatDate(document.updatedAt)}
+                      </time>
+                    </div>
+                    <div class="card-footer">
+                      <input
+                        type="checkbox"
+                        class="doc-check"
+                        data-id={document.publicId}
+                        aria-label={`Seleccionar ${document.title}`}
+                      />
+                      <div class="row-actions">
+                        <a
+                          class="btn btn-ghost btn-icon"
+                          href={`/documents/${document.publicId}/preview`}
+                          aria-label={`Previsualizar ${document.title}`}
+                          title="Previsualizar"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                        </a>
+                        <button
+                          class="btn btn-ghost btn-icon"
+                          type="button"
+                          data-action="export-html"
+                          data-id={document.publicId}
+                          aria-label={`Exportar ${document.title} a HTML`}
+                          title="Exportar HTML"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 3v11"></path>
+                            <path d="m7 10 5 5 5-5"></path>
+                            <path d="M5 21h14"></path>
+                          </svg>
+                        </button>
+                        <button
+                          class="btn btn-ghost btn-icon"
+                          type="button"
+                          data-action="export-pdf"
+                          data-id={document.publicId}
+                          aria-label={`Exportar ${document.title} a PDF`}
+                          title="Exportar PDF"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                            <path d="M14 3v5h5"></path>
+                            <text
+                              x="12"
+                              y="16"
+                              text-anchor="middle"
+                              font-size="6.5"
+                              font-weight="800"
+                              fill="currentColor"
+                              stroke="none"
+                              font-family="ui-sans-serif, system-ui, sans-serif"
+                            >
+                              PDF
+                            </text>
+                          </svg>
+                        </button>
+                        <button
+                          class="btn btn-ghost btn-icon"
+                          type="button"
+                          data-action="rename"
+                          data-id={document.publicId}
+                          data-title={document.title}
+                          aria-label={`Renombrar ${document.title}`}
+                          title="Renombrar"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                        </button>
+                        <button
+                          class="btn btn-ghost btn-icon"
+                          type="button"
+                          data-action="duplicate"
+                          data-id={document.publicId}
+                          aria-label={`Duplicar ${document.title}`}
+                          title="Duplicar"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect
+                              x="9"
+                              y="9"
+                              width="12"
+                              height="12"
+                              rx="2"
+                            ></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                          </svg>
+                        </button>
+                        <button
+                          class="btn btn-danger btn-icon"
+                          type="button"
+                          data-action="delete"
+                          data-id={document.publicId}
+                          data-title={document.title}
+                          aria-label={`Eliminar ${document.title}`}
+                          title="Eliminar"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            <path d="M10 11v6M14 11v6"></path>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <table class="docs">
+              <caption class="visually-hidden">Lista de documentos</caption>
+              <thead>
+                <tr>
+                  <th class="check-col" scope="col">
                     <input
                       type="checkbox"
-                      class="doc-check"
-                      data-id={document.publicId}
-                      aria-label={`Seleccionar ${document.title}`}
+                      data-select-all
+                      aria-label="Seleccionar todos"
                     />
-                    <div class="row-actions">
+                  </th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Creado</th>
+                  <th scope="col">Modificado</th>
+                  <th scope="col">
+                    <span class="visually-hidden">Acciones</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {documents.map((document) => (
+                  <tr>
+                    <td class="check-col">
+                      <input
+                        type="checkbox"
+                        class="doc-check"
+                        data-id={document.publicId}
+                        aria-label={`Seleccionar ${document.title}`}
+                      />
+                    </td>
+                    <td class="name">
+                      <a href={`/documents/${document.publicId}`}>
+                        {document.title}
+                      </a>
+                    </td>
+                    <td class="date">
+                      <time datetime={document.createdAt}>
+                        {formatDate(document.createdAt)}
+                      </time>
+                    </td>
+                    <td class="date">
+                      <time datetime={document.updatedAt}>
+                        {formatDate(document.updatedAt)}
+                      </time>
+                    </td>
+                    <td class="row-actions">
                       <a
                         class="btn btn-ghost btn-icon"
                         href={`/documents/${document.publicId}/preview`}
@@ -432,244 +645,39 @@ const hasDocs = total > 0
                           <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
                         </svg>
                       </button>
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <table class="docs">
-            <caption class="visually-hidden">Lista de documentos</caption>
-            <thead>
-              <tr>
-                <th class="check-col" scope="col">
-                  <input
-                    type="checkbox"
-                    data-select-all
-                    aria-label="Seleccionar todos"
-                  />
-                </th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Creado</th>
-                <th scope="col">Modificado</th>
-                <th scope="col">
-                  <span class="visually-hidden">Acciones</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {documents.map((document) => (
-                <tr>
-                  <td class="check-col">
-                    <input
-                      type="checkbox"
-                      class="doc-check"
-                      data-id={document.publicId}
-                      aria-label={`Seleccionar ${document.title}`}
-                    />
-                  </td>
-                  <td class="name">
-                    <a href={`/documents/${document.publicId}`}>
-                      {document.title}
-                    </a>
-                  </td>
-                  <td class="date">
-                    <time datetime={document.createdAt}>
-                      {formatDate(document.createdAt)}
-                    </time>
-                  </td>
-                  <td class="date">
-                    <time datetime={document.updatedAt}>
-                      {formatDate(document.updatedAt)}
-                    </time>
-                  </td>
-                  <td class="row-actions">
-                    <a
-                      class="btn btn-ghost btn-icon"
-                      href={`/documents/${document.publicId}/preview`}
-                      aria-label={`Previsualizar ${document.title}`}
-                      title="Previsualizar"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                      </svg>
-                    </a>
-                    <button
-                      class="btn btn-ghost btn-icon"
-                      type="button"
-                      data-action="export-html"
-                      data-id={document.publicId}
-                      aria-label={`Exportar ${document.title} a HTML`}
-                      title="Exportar HTML"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 3v11"></path>
-                        <path d="m7 10 5 5 5-5"></path>
-                        <path d="M5 21h14"></path>
-                      </svg>
-                    </button>
-                    <button
-                      class="btn btn-ghost btn-icon"
-                      type="button"
-                      data-action="export-pdf"
-                      data-id={document.publicId}
-                      aria-label={`Exportar ${document.title} a PDF`}
-                      title="Exportar PDF"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
-                        <path d="M14 3v5h5"></path>
-                        <text
-                          x="12"
-                          y="16"
-                          text-anchor="middle"
-                          font-size="6.5"
-                          font-weight="800"
-                          fill="currentColor"
-                          stroke="none"
-                          font-family="ui-sans-serif, system-ui, sans-serif"
-                        >
-                          PDF
-                        </text>
-                      </svg>
-                    </button>
-                    <button
-                      class="btn btn-ghost btn-icon"
-                      type="button"
-                      data-action="rename"
-                      data-id={document.publicId}
-                      data-title={document.title}
-                      aria-label={`Renombrar ${document.title}`}
-                      title="Renombrar"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                      </svg>
-                    </button>
-                    <button
-                      class="btn btn-ghost btn-icon"
-                      type="button"
-                      data-action="duplicate"
-                      data-id={document.publicId}
-                      aria-label={`Duplicar ${document.title}`}
-                      title="Duplicar"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <rect x="9" y="9" width="12" height="12" rx="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                      </svg>
-                    </button>
-                    <button
-                      class="btn btn-danger btn-icon"
-                      type="button"
-                      data-action="delete"
-                      data-id={document.publicId}
-                      data-title={document.title}
-                      aria-label={`Eliminar ${document.title}`}
-                      title="Eliminar"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                        <path d="M10 11v6M14 11v6"></path>
-                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                      </svg>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
 
-        {totalPages > 1 && (
-          <nav class="pagination" aria-label="Paginación">
-            {page > 1 ? (
-              <a class="btn btn-ghost" href={pageUrl(page - 1)}>
-                Anterior
-              </a>
-            ) : (
-              <span class="btn btn-ghost disabled" aria-disabled="true">
-                Anterior
+          {totalPages > 1 && (
+            <nav class="pagination" aria-label="Paginación">
+              {page > 1 ? (
+                <a class="btn btn-ghost" href={pageUrl(page - 1)}>
+                  Anterior
+                </a>
+              ) : (
+                <span class="btn btn-ghost disabled" aria-disabled="true">
+                  Anterior
+                </span>
+              )}
+              <span class="page-info">
+                Página {page} de {totalPages}
               </span>
-            )}
-            <span class="page-info">
-              Página {page} de {totalPages}
-            </span>
-            {page < totalPages ? (
-              <a class="btn btn-ghost" href={pageUrl(page + 1)}>
-                Siguiente
-              </a>
-            ) : (
-              <span class="btn btn-ghost disabled" aria-disabled="true">
-                Siguiente
-              </span>
-            )}
-          </nav>
-        )}
+              {page < totalPages ? (
+                <a class="btn btn-ghost" href={pageUrl(page + 1)}>
+                  Siguiente
+                </a>
+              ) : (
+                <span class="btn btn-ghost disabled" aria-disabled="true">
+                  Siguiente
+                </span>
+              )}
+            </nav>
+          )}
+        </div>
       </>
     )}
   </main>
