@@ -18,6 +18,8 @@ const manifestLink = pwaInfo?.webManifest?.linkTag ?? ''
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="author" content="Luis Avila" />
+    <link rel="author" href="https://github.com/gabgustavo/" />
     <meta name="theme-color" content="#2563EB" />
     <link rel="icon" href="/icons/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png" />
@@ -32,5 +34,14 @@ const manifestLink = pwaInfo?.webManifest?.linkTag ?? ''
     <main id="main">
       <slot />
     </main>
+    <footer class="site-footer">
+      <a
+        href="https://github.com/gabgustavo/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Luis Avila
+      </a>
+    </footer>
   </body>
 </html>

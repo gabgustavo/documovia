@@ -86,6 +86,8 @@ export function buildStandaloneHtml(options: StandaloneHtmlOptions): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Documovia">
+<meta name="author" content="Luis Avila">
+<link rel="author" href="https://github.com/gabgustavo/">
 <meta name="documovia-format-version" content="${CURRENT_FORMAT_VERSION}">
 <meta name="documovia-schema-version" content="${CURRENT_SCHEMA_VERSION}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">

@@ -313,6 +313,10 @@ describe('standalone HTML export', () => {
 
     expect(html.startsWith('<!doctype html>')).toBe(true)
     expect(html).toContain('<meta name="generator" content="Documovia">')
+    expect(html).toContain('<meta name="author" content="Luis Avila">')
+    expect(html).toContain(
+      '<link rel="author" href="https://github.com/gabgustavo/">',
+    )
     expect(html).toContain('http-equiv="Content-Security-Policy"')
     expect(html).toContain("default-src 'none'")
     expect(html).toContain('<meta name="documovia-format-version" content="1">')

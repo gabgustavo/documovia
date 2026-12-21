@@ -281,6 +281,14 @@ button:disabled {
   font-weight: 800;
 }
 
+.app-header .brand:hover {
+  text-decoration: none;
+}
+
+.app-header .brand:hover span:not(.brand-mark) {
+  text-decoration: underline;
+}
+
 .app-header nav {
   display: flex;
   align-items: center;
@@ -394,6 +402,24 @@ button:disabled {
 
 .hero-actions {
   margin-top: 2rem;
+}
+
+/* ----------------------------------------------------------------- Footer */
+
+.site-footer {
+  padding: var(--space-5) var(--space-6);
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.site-footer a {
+  color: color-mix(in srgb, var(--color-text) 20%, transparent);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+  text-decoration: underline;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,10 @@
 {
   "name": "documovia",
   "version": "0.1.0",
+  "author": {
+    "name": "Luis Avila",
+    "url": "https://github.com/gabgustavo/"
+  },
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.5.2",
