@@ -123,6 +123,35 @@ const hasPassword = accounts.some((row) => row.providerId === 'credential')
       )}
     </section>
 
+    <section class="panel" aria-labelledby="appearance-title">
+      <h2 id="appearance-title">Apariencia</h2>
+      <div class="theme-row">
+        <div class="theme-copy">
+          <p class="theme-name" id="theme-label">
+            Tema de la plataforma
+          </p>
+          <p class="muted">Elige cómo quieres ver Documovia.</p>
+        </div>
+        <div class="theme-control">
+          <span class="switch-state" id="theme-state" aria-live="polite">
+            Claro
+          </span>
+          <button
+            class="switch"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            id="theme-switch"
+            aria-labelledby="theme-label"
+          >
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="password-title">
       <h2 id="password-title">Contraseña</h2>
       <form
@@ -350,6 +379,80 @@ const hasPassword = accounts.some((row) => row.providerId === 'credential')
     margin: var(--space-4) 0 0;
     font-size: 0.875rem;
     color: var(--color-warning);
+  }
+
+  .theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .theme-copy {
+    min-width: 0;
+  }
+
+  .theme-name {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .theme-control {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .switch-state {
+    min-width: 3.5rem;
+    text-align: right;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .switch-track {
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--color-border-strong);
+    transition: background 160ms ease;
+  }
+
+  .switch-thumb {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    transition: transform 160ms ease;
+  }
+
+  .switch[aria-checked='true'] .switch-track {
+    background: var(--color-primary);
+  }
+
+  .switch[aria-checked='true'] .switch-thumb {
+    transform: translateX(1.25rem);
+  }
+
+  .switch:focus-visible .switch-track {
+    box-shadow: var(--focus-ring);
   }
 
   .password-form {

@@ -1,6 +1,7 @@
 import { actions } from 'astro:actions'
 import { getErrorMessage, postJson } from './auth-http'
 import { isSecurePassword, PASSWORD_POLICY_MESSAGE } from './password-policy'
+import { applyTheme, getStoredTheme, type Theme } from './theme'
 
 const nameForm = document.querySelector<HTMLFormElement>('#name-form')
 const nameInput = document.querySelector<HTMLInputElement>('#name')
@@ -22,6 +23,22 @@ const newPassword = document.querySelector<HTMLInputElement>('#new-password')
 const confirmPassword =
   document.querySelector<HTMLInputElement>('#confirm-password')
 const passwordStatus = document.querySelector<HTMLElement>('#password-status')
+const themeSwitch = document.querySelector<HTMLButtonElement>('#theme-switch')
+const themeState = document.querySelector<HTMLElement>('#theme-state')
+
+function renderTheme(theme: Theme): void {
+  themeSwitch?.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false')
+  if (themeState) themeState.textContent = theme === 'dark' ? 'Oscuro' : 'Claro'
+}
+
+// The inline head script already applied the stored theme; sync the switch.
+renderTheme(getStoredTheme())
+
+themeSwitch?.addEventListener('click', () => {
+  const next: Theme = getStoredTheme() === 'dark' ? 'light' : 'dark'
+  applyTheme(next)
+  renderTheme(next)
+})
 
 function setStatus(message: string, isError = false) {
   if (!status) return
