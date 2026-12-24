@@ -96,6 +96,14 @@ export default defineConfig({
       styleDirective: {
         resources: ["'self'", "'unsafe-inline'"],
       },
+      // The inline theme script in `src/layouts/Layout.astro` is `is:inline`,
+      // so Astro does not auto-hash it. Whitelist its SHA-256 digest so the CSP
+      // lets it run before first paint (applies the saved theme over
+      // `prefers-color-scheme` and prevents FOUC). Recompute the hash if the
+      // script content changes.
+      scriptDirective: {
+        hashes: ['sha256-/PYVQOCAeUhCDNpP/EG1GsWne4kS3Yy7PYwHMS3FTeE='],
+      },
     },
   },
 })

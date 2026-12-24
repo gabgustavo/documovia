@@ -25,6 +25,10 @@ const manifestLink = pwaInfo?.webManifest?.linkTag ?? ''
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png" />
     {manifestLink && <Fragment set:html={manifestLink} />}
     <title>{title}</title>
+    <!-- Applies the saved theme before first paint to avoid FOUC. This script
+         is `is:inline`, so its SHA-256 digest is whitelisted manually in
+         `astro.config.mjs` (`security.csp.scriptDirective.hashes`). Update that
+         hash if this script's content changes. -->
     <script is:inline>
       ;(function () {
         var theme = 'light'
