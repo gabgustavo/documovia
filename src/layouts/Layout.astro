@@ -25,6 +25,24 @@ const manifestLink = pwaInfo?.webManifest?.linkTag ?? ''
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png" />
     {manifestLink && <Fragment set:html={manifestLink} />}
     <title>{title}</title>
+    <script is:inline>
+      ;(function () {
+        var theme = 'light'
+        try {
+          theme =
+            localStorage.getItem('documovia_theme') === 'dark'
+              ? 'dark'
+              : 'light'
+        } catch (e) {
+          // Storage unavailable: fall back to light.
+        }
+        document.documentElement.dataset.theme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#2563eb')
+        }
+      })()
+    </script>
     <script src="../pwa.ts"></script>
   </head>
   <body>
