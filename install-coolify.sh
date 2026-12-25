@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+echo "===================================="
+echo "INICIO: install-coolify.sh"
+echo "Fecha: $(date)"
+echo "Usuario: $(whoami)"
+echo "===================================="
+
 set -euo pipefail
 
 apt-get update
@@ -34,3 +40,13 @@ pnpm install --frozen-lockfile
 export PLAYWRIGHT_BROWSERS_PATH=/app/.playwright
 
 pnpm exec playwright install chromium
+
+echo "===================================="
+echo "VERIFICACIÓN DE CHROMIUM"
+
+ldd "$(find "$PLAYWRIGHT_BROWSERS_PATH" \
+  -type f -name chrome-headless-shell | head -n 1)" \
+  | grep "not found" && exit 1 || true
+
+echo "FINALIZADO: install-coolify.sh"
+echo "===================================="
